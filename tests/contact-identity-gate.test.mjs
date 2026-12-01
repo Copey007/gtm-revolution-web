@@ -97,3 +97,12 @@ test('generator output (GATE_BUILD_DIR) contains no personal contact addresses o
   const report = scan(walk(dir), dir);
   assert.equal(report.length, 0, 'identity leaks in generator output:\n' + report.join('\n'));
 });
+
+// Merge blocker (reported as TODO, not a failure): the role address below is a placeholder
+// until a mailbox that reaches a person is verified for a-gent.co. Swap it site-wide, then
+// remove the `todo` flag so this becomes a hard assertion.
+const ROLE_ADDRESS_PLACEHOLDER = 'pending-role-address' + '@' + 'a-gent.co';
+test('role contact address is a verified mailbox, not the placeholder', { todo: 'placeholder role address must be replaced before merge' }, () => {
+  const hits = publishedFiles().filter((f) => readFileSync(f, 'utf8').includes(ROLE_ADDRESS_PLACEHOLDER));
+  assert.equal(hits.length, 0, hits.length + ' files still use the placeholder');
+});

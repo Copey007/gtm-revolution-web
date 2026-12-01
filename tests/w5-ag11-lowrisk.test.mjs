@@ -153,6 +153,8 @@ test('diff against main introduces no unresolved review slots and does not touch
   const changed = [...new Set(all.split('\n').map((s) => s.trim()).filter(Boolean))];
   for (const file of changed) {
     if (file.startsWith('tests/')) continue;
+    // docs/trust records the history of the review slot by name; it is not page copy.
+    if (file.startsWith('docs/')) continue;
     const abs = join(ROOT, file);
     if (!existsSync(abs) || statSync(abs).isDirectory()) continue;
     const body = readFileSync(abs, 'utf8');
@@ -162,18 +164,26 @@ test('diff against main introduces no unresolved review slots and does not touch
 
 test('security page copy is untouched (favicon links only)', () => {
   const diff = execSync('git diff origin/main -- security/index.html', { cwd: ROOT, encoding: 'utf8' });
-  const minus = diff.split('\n').filter((l) => l.startsWith('-') && !l.startsWith('---'));
-  const plus = diff.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++'));
+  // A contact-address swap is the only allowed copy change: a removed line is accepted when an
+  // added line is identical to it once email addresses are masked.
+  const mask = (l) => l.slice(1).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '<email>');
+  let minus = diff.split('\n').filter((l) => l.startsWith('-') && !l.startsWith('---'));
+  let plus = diff.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++'));
+  const plusMasked = new Set(plus.map(mask));
+  const swapped = new Set(minus.filter((l) => plusMasked.has(mask(l))).map(mask));
+  minus = minus.filter((l) => !swapped.has(mask(l)));
+  plus = plus.filter((l) => !swapped.has(mask(l)));
   assert.equal(minus.length, 0, `unexpected removals in security/index.html:\n${minus.join('\n')}`);
   assert.ok(plus.every((l) => /favicon|apple-touch|icon\.svg|webmanifest|theme-color|W1 \/ AG-11/.test(l)), plus.join('\n'));
 });
 
-test('Gmail contact strings and unresolved review slots are not introduced; form error copy stays on main', () => {
+test('contact strings use an a-gent.co role address and no unresolved review slots are introduced', () => {
   const slot = '{' + '{MARK';
   for (const f of ['index.html', 'privacy/index.html', 'generator/generate_site.py', 'tools/generate_site.py']) {
     const t = readFileSync(join(ROOT, f), 'utf8');
     assert.equal(t.includes(slot), false, f);
-    assert.match(t, /mark\.cope\.roarr@gmail\.com/, f);
+    assert.equal(/@gmail\.com/i.test(t), false, f);
+    assert.match(t, /[a-z-]+@a-gent\.co/, f);
   }
   const idx = readFileSync(join(ROOT, 'index.html'), 'utf8');
   assert.match(idx, /sb_publishable_/);
