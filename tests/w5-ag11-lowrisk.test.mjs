@@ -4,6 +4,7 @@ import { join, relative } from 'node:path';
 import { test } from 'node:test';
 import { execSync } from 'node:child_process';
 import { checkAddressOnlyDiff, slotHits } from './lib/diff-pins.mjs';
+import * as pins from './lib/diff-pins.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 
@@ -167,9 +168,9 @@ test('security page copy is untouched (favicon links and the role-address swap o
   // Exact pin: every removed line must pair 1:1 (within its hunk) with an added line that is
   // identical except for the contact address, and the new address must be the role address.
   const diff = execSync('git diff --unified=0 origin/main -- security/index.html', { cwd: ROOT, encoding: 'utf8' });
-  const problems = checkAddressOnlyDiff(diff, {
-    extraAddedOk: /favicon|apple-touch|icon\.svg|webmanifest|theme-color|W1 \/ AG-11/,
-  });
+  // Lines added on their own must equal one of the exact favicon tags; every added line is
+  // address-checked, so an outside address fails wherever it appears.
+  const problems = checkAddressOnlyDiff(diff, { extraAddedExact: pins.FAVICON_TAGS });
   assert.deepEqual(problems, []);
 });
 

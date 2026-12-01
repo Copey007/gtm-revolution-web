@@ -14,6 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import { docsNameMentions, findIdentityLeaks, findNameMentions, publishedFiles, scanFile, walk } from './lib/identity-scan.mjs';
 import { ROLE_ADDRESS, ROLE_ADDRESS_IS_PLACEHOLDER } from './lib/role-address.mjs';
+import * as scanLib from './lib/identity-scan.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const FIRST = String.fromCharCode(109, 97, 114, 107);
@@ -91,6 +92,14 @@ test('docs name check RED fixtures: plain, capitalised and entity-encoded mentio
   writeFileSync(join(dir, 'about.md'), 'Outside docs/: ' + NAME + '\n');
   execFileSync('git', ['add', '-A'], { cwd: dir });
   assert.deepEqual(docsNameMentions(dir), ['docs/trust/claims-evidence.md:3']);
+});
+
+// Site-domain addresses are limited to the role address plus the general contact address that
+// main already publishes, so the role address cannot be redirected by a site-wide edit alone.
+export const SITE_DOMAIN_ADDRESSES = [ROLE_ADDRESS, 'contact' + '@' + 'a-gent.co'];
+test('published files use only allow-listed a-gent.co addresses', () => {
+  assert.equal(typeof scanLib.unexpectedDomainAddresses, 'function', 'helper exists');
+  assert.deepEqual(scanLib.unexpectedDomainAddresses(ROOT, 'a-gent.co', SITE_DOMAIN_ADDRESSES), []);
 });
 
 test('generator output (GATE_BUILD_DIR) contains no personal contact addresses or individual names', (t) => {
