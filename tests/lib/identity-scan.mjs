@@ -27,7 +27,10 @@ const BLOCKED_PAIRS = new Set(['f37e1dd4074bdf57e203350ed2d8395001bbb5f45fb33564
 export const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 
-const NAMED_ENTITIES = { commat: '@', period: '.', amp: '&', lowbar: '_', plus: '+', hyphen: '-', dash: '-', percnt: '%' };
+const NAMED_ENTITIES = {
+  commat: '@', period: '.', amp: '&', lowbar: '_', plus: '+', hyphen: '-', dash: '-', percnt: '%',
+  shy: '\u00ad', zwsp: '\u200b', zerowidthspace: '\u200b', zwj: '\u200d', zwnj: '\u200c', nbsp: ' ',
+};
 /** Decode percent-encoding, HTML entities and JS \x / \u escapes (two passes). */
 export function decodeObfuscation(text) {
   let s = text;
@@ -60,10 +63,35 @@ function nameHits(text, hits) {
   }
 }
 
+const BASE64_RUN = /[A-Za-z0-9+/_-]{16,}={0,2}/g;
+/** Addresses hidden in base64 runs (each run decoded at the four alignments). */
+function base64AddressHits(text, hits) {
+  for (const m of text.matchAll(BASE64_RUN)) {
+    if (m[0].length > 1 << 20) continue;
+    for (let shift = 0; shift < 4; shift++) {
+      const run = m[0].slice(shift).replace(/-/g, '+').replace(/_/g, '/');
+      addressHits(Buffer.from(run, 'base64').toString('latin1'), hits);
+    }
+  }
+}
+
+// Byte markers that start an encoded '@' (percent, entity, escape forms) or a UTF-16 '@'.
+const ENCODED_AT_MARKERS = ['%40', '%2540', '&#64', '&#x40', '&#X40', '&commat', '\\x40', '\\u0040'].map((s) => Buffer.from(s));
+const UTF16_AT_MARKERS = [Buffer.from([0x40, 0]), Buffer.from([0, 0x40])];
+const WINDOW = 512;
+function* windowsAround(buf, marker) {
+  for (let i = buf.indexOf(marker); i !== -1; i = buf.indexOf(marker, i + 1)) {
+    yield buf.subarray(Math.max(0, i - WINDOW), Math.min(buf.length, i + WINDOW)).toString('latin1');
+  }
+}
+
 /**
- * Text: address and name checks on the raw text and on its decoded form.
- * Binary (NUL byte in the first 8 KB): address checks on the raw bytes only (latin1),
- * because name tokens occur by chance in compressed media.
+ * Text: address and name checks on the raw text and on its decoded form, plus addresses inside
+ * base64 runs.
+ * Binary (NUL byte in the first 8 KB): address checks on the raw bytes (latin1), on decoded
+ * windows around encoded '@' markers, and on NUL-stripped windows around UTF-16 '@' (covers
+ * UTF-16 text files and NUL-prefixed files). Name tokens are not checked on binaries, because
+ * they occur by chance in compressed media.
  */
 export function findIdentityLeaks(input, { binary = false } = {}) {
   const hits = new Set();
@@ -72,8 +100,21 @@ export function findIdentityLeaks(input, { binary = false } = {}) {
   if (!binary) {
     const decoded = decodeObfuscation(raw);
     if (decoded !== raw) addressHits(decoded, hits);
+    base64AddressHits(raw, hits);
     nameHits(raw, hits);
     if (decoded !== raw) nameHits(decoded, hits);
+    return [...hits];
+  }
+  const buf = typeof input === 'string' ? Buffer.from(input, 'latin1') : input;
+  for (const marker of ENCODED_AT_MARKERS) {
+    for (const w of windowsAround(buf, marker)) addressHits(decodeObfuscation(w), hits);
+  }
+  for (const marker of UTF16_AT_MARKERS) {
+    for (const w of windowsAround(buf, marker)) {
+      const stripped = w.replace(/\0/g, '');
+      addressHits(stripped, hits);
+      addressHits(decodeObfuscation(stripped), hits);
+    }
   }
   return [...hits];
 }
@@ -103,17 +144,46 @@ export function walk(dir, acc = []) {
 }
 
 /**
- * First-name mentions in prose, used for published docs/. Word-bounded and case-insensitive, built
- * from character codes. The review-slot marker ("{{" immediately before the word) is not a mention,
- * so slot handling stays with the slot scan. Text is checked raw and after decodeObfuscation().
+ * First-name mentions in prose, used for published docs/. The name is built from character codes.
+ * Matching ignores case and treats anything that is not a letter (including '_' and digits) as a
+ * word break. Before matching, only the exact review-slot tokens are removed: "{{" + upper-case
+ * name + ":" ... "}}", and the back-quoted bare marker "`{{" + upper-case name + "`". Any other
+ * brace form, case or spacing still counts as a mention (the slot scan reports it as well).
+ * Each line is checked as written and in normalised forms: decoded (percent, entities, escapes),
+ * NFKC (full-width letters), zero-width characters and soft hyphens removed, common Cyrillic and
+ * Greek look-alike letters folded to Latin, and HTML tags removed (joined, and replaced by a space).
  * Returns the 1-based line numbers that mention the name.
  */
-const FIRST_WORD = new RegExp('(?<!\\{\\{)\\b' + FIRST + '\\b', 'i');
+const UPPER_FIRST = FIRST.toUpperCase();
+const SLOT_TOKENS = [
+  new RegExp('\\{\\{' + UPPER_FIRST + ':[^}\\n]*\\}\\}', 'g'),
+  new RegExp('`\\{\\{' + UPPER_FIRST + '`', 'g'),
+];
+const NAME_WORD = new RegExp('(?<![\\p{L}\\p{M}])' + FIRST + '(?![\\p{L}\\p{M}])', 'iu');
+const INVISIBLE = /[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\ufeff]/g;
+const LOOKALIKES = {
+  '\u0430': 'a', '\u0410': 'A', '\u0435': 'e', '\u0415': 'E', '\u043e': 'o', '\u041e': 'O', '\u0440': 'p', '\u0420': 'P',
+  '\u0441': 'c', '\u0421': 'C', '\u0445': 'x', '\u0425': 'X', '\u0443': 'y', '\u0423': 'Y', '\u043a': 'k', '\u041a': 'K',
+  '\u043c': 'm', '\u041c': 'M', '\u0442': 't', '\u0422': 'T', '\u043d': 'h', '\u041d': 'H', '\u0432': 'b', '\u0412': 'B',
+  '\u0456': 'i', '\u0406': 'I', '\u0458': 'j', '\u0408': 'J', '\u0455': 's', '\u0405': 'S', '\u0501': 'd', '\u04cf': 'l',
+  '\u0433': 'r', '\u0491': 'r',
+  '\u0391': 'A', '\u0392': 'B', '\u0395': 'E', '\u0396': 'Z', '\u0397': 'H', '\u0399': 'I', '\u039a': 'K', '\u039c': 'M',
+  '\u039d': 'N', '\u039f': 'O', '\u03a1': 'P', '\u03a4': 'T', '\u03a5': 'Y', '\u03a7': 'X', '\u03b1': 'a', '\u03bf': 'o',
+  '\u03ba': 'k', '\u03c1': 'p',
+};
+const LOOKALIKE_RE = new RegExp('[' + Object.keys(LOOKALIKES).join('') + ']', 'g');
+export function normaliseForNameCheck(line) {
+  const base = decodeObfuscation(line).normalize('NFKC').replace(INVISIBLE, '').replace(LOOKALIKE_RE, (c) => LOOKALIKES[c]);
+  return [base, base.replace(/<[^<>]*>/g, ''), base.replace(/<[^<>]*>/g, ' ')];
+}
+export function stripSlotTokens(line) {
+  return SLOT_TOKENS.reduce((s, re) => s.replace(re, ' '), line);
+}
 export function findNameMentions(text) {
-  const lines = String(text).split('\n');
   const out = [];
-  lines.forEach((line, i) => {
-    if (FIRST_WORD.test(line) || FIRST_WORD.test(decodeObfuscation(line))) out.push(i + 1);
+  String(text).split('\n').forEach((line, i) => {
+    const stripped = stripSlotTokens(line);
+    if ([stripped, ...normaliseForNameCheck(stripped)].some((v) => NAME_WORD.test(v))) out.push(i + 1);
   });
   return out;
 }
@@ -128,4 +198,24 @@ export function docsNameMentions(root) {
     for (const n of findNameMentions(buf.toString(isBinary(buf) ? 'latin1' : 'utf8'))) hits.push(rel + ':' + n);
   }
   return hits;
+}
+
+/**
+ * Published files (relative paths) that carry an address on `domain` (or a subdomain) other than
+ * those in `allowed`. Text is checked raw and decoded; binaries only if the domain bytes occur.
+ */
+export function unexpectedDomainAddresses(root, domain, allowed) {
+  const ok = new Set(allowed.map((a) => a.toLowerCase()));
+  const d = domain.toLowerCase();
+  const out = [];
+  for (const f of publishedFiles(root)) {
+    const buf = readFileSync(f);
+    if (buf.indexOf(d) === -1 && buf.indexOf(d.toUpperCase()) === -1) continue;
+    const text = buf.toString(isBinary(buf) ? 'latin1' : 'utf8');
+    const found = [...(text.match(EMAIL_RE) || []), ...(decodeObfuscation(text).match(EMAIL_RE) || [])]
+      .map((e) => e.toLowerCase())
+      .filter((e) => { const dom = e.split('@')[1]; return (dom === d || dom.endsWith('.' + d)) && !ok.has(e); });
+    if (found.length) out.push(f.slice(root.length + 1).split('\\').join('/'));
+  }
+  return out;
 }

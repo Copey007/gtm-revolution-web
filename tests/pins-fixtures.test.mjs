@@ -5,11 +5,10 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execSync, spawnSync } from 'node:child_process';
 import { test } from 'node:test';
-import { checkAddressOnlyDiff, slotHits, slotAllowList } from './lib/diff-pins.mjs';
+import { checkAddressOnlyDiff, slotHits, slotAllowList, FAVICON_TAGS } from './lib/diff-pins.mjs';
 import { ROLE_ADDRESS } from './lib/role-address.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
-const FAVICON_OK = /favicon|apple-touch|icon\.svg|webmanifest|theme-color|W1 \/ AG-11/;
 const BASE = execSync('git show origin/main:security/index.html', { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
 const HEAD = readFileSync(join(ROOT, 'security/index.html'), 'utf8');
 const SLOT = '{' + '{MARK';
@@ -21,7 +20,7 @@ function diffOf(before, after) {
   const r = spawnSync('git', ['diff', '--no-index', '--unified=0', 'a.html', 'b.html'], { cwd: dir, encoding: 'utf8' });
   return r.stdout;
 }
-const check = (after) => checkAddressOnlyDiff(diffOf(BASE, after), { extraAddedOk: FAVICON_OK });
+const check = (after) => checkAddressOnlyDiff(diffOf(BASE, after), { extraAddedExact: FAVICON_TAGS });
 const contactIdx = (lines) => lines.findIndex((l) => l.includes(ROLE_ADDRESS));
 
 test('security pin: the role-address swap on head passes (control)', () => {
@@ -31,8 +30,8 @@ test('security pin: the role-address swap on head passes (control)', () => {
 
 test('security pin: a favicon-only addition passes (control)', () => {
   const lines = BASE.split('\n');
-  lines.splice(5, 0, '  <link rel="icon" href="/favicon-32x32.png">');
-  assert.deepEqual(checkAddressOnlyDiff(diffOf(BASE, lines.join('\n')), { extraAddedOk: FAVICON_OK }), []);
+  lines.splice(5, 0, FAVICON_TAGS[2]);
+  assert.deepEqual(checkAddressOnlyDiff(diffOf(BASE, lines.join('\n')), { extraAddedExact: FAVICON_TAGS }), []);
 });
 
 test('security pin RED: contact swapped to an outside address fails', () => {
