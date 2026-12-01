@@ -101,3 +101,31 @@ export function walk(dir, acc = []) {
   }
   return acc;
 }
+
+/**
+ * First-name mentions in prose, used for published docs/. Word-bounded and case-insensitive, built
+ * from character codes. The review-slot marker ("{{" immediately before the word) is not a mention,
+ * so slot handling stays with the slot scan. Text is checked raw and after decodeObfuscation().
+ * Returns the 1-based line numbers that mention the name.
+ */
+const FIRST_WORD = new RegExp('(?<!\\{\\{)\\b' + FIRST + '\\b', 'i');
+export function findNameMentions(text) {
+  const lines = String(text).split('\n');
+  const out = [];
+  lines.forEach((line, i) => {
+    if (FIRST_WORD.test(line) || FIRST_WORD.test(decodeObfuscation(line))) out.push(i + 1);
+  });
+  return out;
+}
+
+/** Published docs/ files under root (tracked, all extensions) with first-name mentions: "file:line". */
+export function docsNameMentions(root) {
+  const hits = [];
+  for (const f of publishedFiles(root)) {
+    const rel = f.slice(root.length + 1).split('\\').join('/');
+    if (!rel.startsWith('docs/')) continue;
+    const buf = readFileSync(f);
+    for (const n of findNameMentions(buf.toString(isBinary(buf) ? 'latin1' : 'utf8'))) hits.push(rel + ':' + n);
+  }
+  return hits;
+}

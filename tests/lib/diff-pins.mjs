@@ -54,9 +54,8 @@ export function checkAddressOnlyDiff(diffText, { allowedAddresses = [ROLE_ADDRES
  */
 export function slotAllowList() {
   return new Set([
-    'docs/trust/claims-evidence.md\u0000- The `{{MARK: security contact email}}` slot was filled on 24 November 2026 with the address '
-      + String.fromCharCode(77, 97, 114, 107)
-      + ' supplied (' + ROLE_ADDRESS + ') as a `mailto:` link. No `{{MARK` slots remain on the security page.',
+    'docs/trust/claims-evidence.md\u0000- The `{{MARK: security contact email}}` slot was filled on 24 November 2026 with the address the owner supplied ('
+      + '' + ROLE_ADDRESS + ') as a `mailto:` link. No `{{MARK` slots remain on the security page.',
   ]);
 }
 

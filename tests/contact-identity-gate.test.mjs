@@ -12,7 +12,7 @@ import { join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
-import { findIdentityLeaks, publishedFiles, scanFile, walk } from './lib/identity-scan.mjs';
+import { docsNameMentions, findIdentityLeaks, findNameMentions, publishedFiles, scanFile, walk } from './lib/identity-scan.mjs';
 import { ROLE_ADDRESS, ROLE_ADDRESS_IS_PLACEHOLDER } from './lib/role-address.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -70,6 +70,27 @@ test('gate RED fixtures: .csv, .yml, image with appended address, percent-encode
   const flagged = scan(publishedFiles(dir), dir).map((l) => l.split(':')[0]).sort();
   assert.deepEqual(flagged, ['assets/badge.png', 'config/site.yml', 'data/contacts.csv', 'pages/encoded.html', 'pages/entity.html']);
   assert.ok(png.subarray(0, 8192).includes(0), 'PNG fixture must exercise the binary path');
+});
+
+test('published docs/ never name the owner by first name (review-slot marker excepted)', () => {
+  assert.deepEqual(docsNameMentions(ROOT), []);
+});
+
+test('docs name check RED fixtures: plain, capitalised and entity-encoded mentions fail; slot marker and other words pass', () => {
+  const NAME = String.fromCharCode(77, 97, 114, 107);
+  assert.deepEqual(findNameMentions('Supplied by ' + NAME + ' in chat.'), [1]);
+  assert.deepEqual(findNameMentions('ok\n' + NAME.toUpperCase() + ' signed off'), [2]);
+  assert.deepEqual(findNameMentions('by &' + '#77;ark today'), [1]);
+  assert.deepEqual(findNameMentions('The `{{' + NAME.toUpperCase() + ': contact}}` slot. No `{{' + NAME.toUpperCase() + '` slots remain.'), []);
+  assert.deepEqual(findNameMentions(NAME.toLowerCase() + 'eting, ' + NAME.toLowerCase() + 'down, land' + NAME.toLowerCase() + ', the owner'), []);
+  const dir = mkdtempSync(join(tmpdir(), 'docs-name-'));
+  execFileSync('git', ['init', '-q'], { cwd: dir });
+  execFileSync('mkdir', ['-p', join(dir, 'docs/trust')]);
+  writeFileSync(join(dir, 'docs/trust/claims-evidence.md'), '# Evidence\n\n- Address supplied by ' + NAME + ' in chat.\n- The `{{' + NAME.toUpperCase() + ': x}}` slot was filled.\n');
+  writeFileSync(join(dir, 'docs/x.html'), '<p>Contact the owner.</p>\n');
+  writeFileSync(join(dir, 'about.md'), 'Outside docs/: ' + NAME + '\n');
+  execFileSync('git', ['add', '-A'], { cwd: dir });
+  assert.deepEqual(docsNameMentions(dir), ['docs/trust/claims-evidence.md:3']);
 });
 
 test('generator output (GATE_BUILD_DIR) contains no personal contact addresses or individual names', (t) => {
