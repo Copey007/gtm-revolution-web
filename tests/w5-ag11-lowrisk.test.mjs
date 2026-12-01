@@ -3,6 +3,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { test } from 'node:test';
 import { execSync } from 'node:child_process';
+import { checkAddressOnlyDiff, slotHits } from './lib/diff-pins.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 
@@ -153,28 +154,23 @@ test('diff against main introduces no unresolved review slots and does not touch
   const changed = [...new Set(all.split('\n').map((s) => s.trim()).filter(Boolean))];
   for (const file of changed) {
     if (file.startsWith('tests/')) continue;
-    // docs/trust records the history of the review slot by name; it is not page copy.
-    if (file.startsWith('docs/')) continue;
     const abs = join(ROOT, file);
     if (!existsSync(abs) || statSync(abs).isDirectory()) continue;
+    // docs/ is published, so it is scanned too; only exact historical lines in
+    // slotAllowList() (file + full line content) may mention the slot marker.
     const body = readFileSync(abs, 'utf8');
-    assert.equal(body.includes(slot), false, file);
+    assert.deepEqual(slotHits(file, body, slot), [], file);
   }
 });
 
-test('security page copy is untouched (favicon links only)', () => {
-  const diff = execSync('git diff origin/main -- security/index.html', { cwd: ROOT, encoding: 'utf8' });
-  // A contact-address swap is the only allowed copy change: a removed line is accepted when an
-  // added line is identical to it once email addresses are masked.
-  const mask = (l) => l.slice(1).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '<email>');
-  let minus = diff.split('\n').filter((l) => l.startsWith('-') && !l.startsWith('---'));
-  let plus = diff.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++'));
-  const plusMasked = new Set(plus.map(mask));
-  const swapped = new Set(minus.filter((l) => plusMasked.has(mask(l))).map(mask));
-  minus = minus.filter((l) => !swapped.has(mask(l)));
-  plus = plus.filter((l) => !swapped.has(mask(l)));
-  assert.equal(minus.length, 0, `unexpected removals in security/index.html:\n${minus.join('\n')}`);
-  assert.ok(plus.every((l) => /favicon|apple-touch|icon\.svg|webmanifest|theme-color|W1 \/ AG-11/.test(l)), plus.join('\n'));
+test('security page copy is untouched (favicon links and the role-address swap only)', () => {
+  // Exact pin: every removed line must pair 1:1 (within its hunk) with an added line that is
+  // identical except for the contact address, and the new address must be the role address.
+  const diff = execSync('git diff --unified=0 origin/main -- security/index.html', { cwd: ROOT, encoding: 'utf8' });
+  const problems = checkAddressOnlyDiff(diff, {
+    extraAddedOk: /favicon|apple-touch|icon\.svg|webmanifest|theme-color|W1 \/ AG-11/,
+  });
+  assert.deepEqual(problems, []);
 });
 
 test('contact strings use an a-gent.co role address and no unresolved review slots are introduced', () => {
