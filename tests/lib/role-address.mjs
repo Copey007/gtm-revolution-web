@@ -12,6 +12,16 @@ export const APPROVED_ROLE_ADDRESS_SHA256 = null;
 
 export const PLACEHOLDER_ROLE_ADDRESS = 'pending-role-address' + '@' + 'a-gent.co';
 
+/** How public pages present a contact path. This is the one switch to flip after card G:
+ *  - 'role-mailbox' (option 1): mailto + visible address from ROLE_ADDRESS
+ *  - 'contact-form' (option 2): a link to the booking/contact form, with no email address
+ * ROLE_ADDRESS remains the single address constant in either mode (unused on the page in option 2).
+ */
+export const CONTACT_MODE = 'role-mailbox';
+export const CONTACT_MODES = Object.freeze(['role-mailbox', 'contact-form']);
+export const CONTACT_FORM_HREF = '/#book-demo';
+export const CONTACT_FORM_LABEL = 'Contact us';
+
 /** Problems with a role-address configuration (empty = OK). */
 export function rolePinProblems({ address, isPlaceholder, pinnedSha256 }) {
   const a = String(address).toLowerCase();

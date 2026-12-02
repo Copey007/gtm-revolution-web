@@ -97,7 +97,7 @@ test('docs name check RED fixtures: plain, capitalised and entity-encoded mentio
 
 // Site-domain addresses are limited to the role address plus the general contact address that
 // main already publishes, so the role address cannot be redirected by a site-wide edit alone.
-const SITE_DOMAIN_ADDRESSES = [ROLE_ADDRESS, 'contact' + '@' + 'a-gent.co'];
+const SITE_DOMAIN_ADDRESSES = [ROLE_ADDRESS];
 test('published files use only allow-listed a-gent.co addresses', () => {
   assert.equal(typeof scanLib.unexpectedDomainAddresses, 'function', 'helper exists');
   assert.deepEqual(scanLib.unexpectedDomainAddresses(ROOT, 'a-gent.co', SITE_DOMAIN_ADDRESSES), []);
