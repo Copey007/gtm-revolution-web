@@ -1,16 +1,22 @@
 // Render the public contact path in either card-G mode, from the single config in
-// tests/lib/role-address.mjs. Option 1 keeps ROLE_ADDRESS (the one address constant).
-// Option 2 rewrites every mailto and every address-shaped string to the booking form.
+// tests/lib/role-address.mjs. The general contact address on the site domain is left
+// unchanged in both modes. Option 1 keeps ROLE_ADDRESS for personal-form swaps.
+// Option 2 rewrites every mailto and every address-shaped string except the general
+// contact address, which may remain as a mailto.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import {
   CONTACT_FORM_HREF, CONTACT_FORM_LABEL, CONTACT_MODE, CONTACT_MODES, ROLE_ADDRESS,
 } from './role-address.mjs';
 import { EMAIL_RE, isBinary, publishedFiles } from './identity-scan.mjs';
 
-const GENERAL_CONTACT = 'contact' + '@' + 'a-gent.co';
+export const GENERAL_CONTACT = 'contact' + '@' + 'a-gent.co';
 const SKIP_PREFIX = ['node_modules/', 'tests/', '.git/'];
 const SKIP_EXT = /\.(mp4|jpe?g|png|gif|webp|ico|woff2?|ttf|eot|bin)$/i;
+const GENERAL_RE = new RegExp(GENERAL_CONTACT.replace(/[.@]/g, '\\$&'), 'gi');
+const HOLD_MAILTO = '__HOLD_MAILTO_GENERAL_CONTACT__';
+const HOLD_ADDR = '__HOLD_GENERAL_CONTACT__';
 
 export function isPublishedTextPath(rel) {
   const n = rel.replace(/\\/g, '/');
@@ -27,9 +33,48 @@ export function renderFormLink(label = CONTACT_FORM_LABEL) {
   return '<a href="' + CONTACT_FORM_HREF + '" data-demo-open>' + label + '</a>';
 }
 
-function unifyAddresses(text) {
-  const re = new RegExp(GENERAL_CONTACT.replace(/[.@]/g, '\\$&'), 'gi');
-  return text.replace(re, ROLE_ADDRESS);
+export function countGeneralContact(text) {
+  return (String(text).match(GENERAL_RE) || []).length;
+}
+
+export function countGeneralContactInTree(root) {
+  let n = 0;
+  for (const abs of publishedTextFiles(root)) {
+    n += countGeneralContact(readFileSync(abs, 'utf8'));
+  }
+  return n;
+}
+
+/** Count general-contact occurrences in published text files at a git ref (computed, not pinned). */
+export function countGeneralContactAtRef(repoRoot, ref) {
+  let out = '';
+  try {
+    out = execFileSync('git', ['grep', '-o', '-I', '-i', '-F', GENERAL_CONTACT, ref, '--', '.', ':!node_modules'], {
+      cwd: repoRoot, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024,
+    });
+  } catch (e) {
+    if (e.status === 1) out = e.stdout || '';
+    else throw e;
+  }
+  const prefix = ref + ':';
+  let n = 0;
+  for (const line of out.split('\n')) {
+    if (!line) continue;
+    const rest = line.startsWith(prefix) ? line.slice(prefix.length) : line;
+    const idx = rest.lastIndexOf(':');
+    const rel = idx === -1 ? rest : rest.slice(0, idx);
+    if (isPublishedTextPath(rel)) n++;
+  }
+  return n;
+}
+
+function holdGeneral(s) {
+  const mailtoRe = new RegExp('mailto:' + GENERAL_CONTACT.replace(/[.@]/g, '\\$&'), 'gi');
+  return s.replace(mailtoRe, HOLD_MAILTO).replace(GENERAL_RE, HOLD_ADDR);
+}
+
+function restoreGeneral(s) {
+  return s.split(HOLD_MAILTO).join('mailto:' + GENERAL_CONTACT).split(HOLD_ADDR).join(GENERAL_CONTACT);
 }
 
 function tidyJsonCommas(s) {
@@ -48,9 +93,10 @@ function labelFromInner(inner) {
 /** Rewrite one document into the selected contact mode. */
 export function rewriteText(text, mode = CONTACT_MODE) {
   if (!CONTACT_MODES.includes(mode)) throw new Error('unknown CONTACT_MODE: ' + mode);
-  let s = unifyAddresses(String(text));
+  let s = String(text);
   if (mode === 'role-mailbox') return s;
 
+  s = holdGeneral(s);
   s = s.replace(/<a\b([^>]*)href=(["'])mailto:[^"']+\2([^>]*)>([\s\S]*?)<\/a>/gi, (_, pre, _q, post, inner) => {
     const attrs = (pre + post).replace(/\s*href=(["'])[^"']+\1/i, '').replace(/\s+/g, ' ').trim();
     const extra = attrs ? ' ' + attrs : '';
@@ -62,7 +108,7 @@ export function rewriteText(text, mode = CONTACT_MODE) {
   s = s.replace(/([,{"\s])"email"\s*:\s*"[^"]*"/gi, '$1');
   s = tidyJsonCommas(s);
   s = s.replace(EMAIL_RE, CONTACT_FORM_LABEL);
-  return s;
+  return restoreGeneral(s);
 }
 
 export function publishedTextFiles(root) {

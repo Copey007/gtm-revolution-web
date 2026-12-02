@@ -14,6 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import { docsNameMentions, findIdentityLeaks, findNameMentions, publishedFiles, scanFile, walk } from './lib/identity-scan.mjs';
 import { ROLE_ADDRESS, ROLE_ADDRESS_IS_PLACEHOLDER } from './lib/role-address.mjs';
+import { GENERAL_CONTACT } from './lib/contact-mode.mjs';
 import * as scanLib from './lib/identity-scan.mjs';
 import { APPROVED_ROLE_ADDRESS_SHA256, rolePinProblems } from './lib/role-address.mjs';
 
@@ -96,8 +97,8 @@ test('docs name check RED fixtures: plain, capitalised and entity-encoded mentio
 });
 
 // Site-domain addresses are limited to the role address plus the general contact address that
-// main already publishes, so the role address cannot be redirected by a site-wide edit alone.
-const SITE_DOMAIN_ADDRESSES = [ROLE_ADDRESS];
+// main already publishes (left unchanged in both contact modes).
+const SITE_DOMAIN_ADDRESSES = [ROLE_ADDRESS, GENERAL_CONTACT];
 test('published files use only allow-listed a-gent.co addresses', () => {
   assert.equal(typeof scanLib.unexpectedDomainAddresses, 'function', 'helper exists');
   assert.deepEqual(scanLib.unexpectedDomainAddresses(ROOT, 'a-gent.co', SITE_DOMAIN_ADDRESSES), []);

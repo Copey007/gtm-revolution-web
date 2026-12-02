@@ -14,8 +14,9 @@ export const PLACEHOLDER_ROLE_ADDRESS = 'pending-role-address' + '@' + 'a-gent.c
 
 /** How public pages present a contact path. This is the one switch to flip after card G:
  *  - 'role-mailbox' (option 1): mailto + visible address from ROLE_ADDRESS
- *  - 'contact-form' (option 2): a link to the booking/contact form, with no email address
- * ROLE_ADDRESS remains the single address constant in either mode (unused on the page in option 2).
+ *  - 'contact-form' (option 2): a link to the booking/contact form; ROLE_ADDRESS is not shown
+ * The general contact address already on the tree is left unchanged in both modes.
+ * ROLE_ADDRESS remains the single role-address constant in either mode.
  */
 export const CONTACT_MODE = 'role-mailbox';
 export const CONTACT_MODES = Object.freeze(['role-mailbox', 'contact-form']);
