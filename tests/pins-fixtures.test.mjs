@@ -21,10 +21,11 @@ function diffOf(before, after) {
   return r.stdout;
 }
 const check = (after) => checkAddressOnlyDiff(diffOf(BASE, after), { extraAddedExact: FAVICON_TAGS });
-const contactIdx = (lines) => lines.findIndex((l) => l.includes(ROLE_ADDRESS));
+const contactIdx = (lines) => lines.findIndex((l) => l.includes('data-retention schedule') && l.includes('contact'));
 
-test('security pin: the role-address swap on head passes (control)', () => {
-  assert.ok(HEAD.includes(ROLE_ADDRESS));
+test('security pin: the contact-form rewrite on head passes (control)', () => {
+  assert.ok(HEAD.includes('href="/#book-demo"'));
+  assert.equal(HEAD.includes(ROLE_ADDRESS), false);
   assert.deepEqual(check(HEAD), []);
 });
 
@@ -36,12 +37,14 @@ test('security pin: a favicon-only addition passes (control)', () => {
 
 test('security pin RED: contact swapped to an outside address fails', () => {
   const outside = 'security' + '@' + 'outside-example.test';
-  assert.notDeepEqual(check(HEAD.split(ROLE_ADDRESS).join(outside)), []);
+  const dirty = HEAD.replace('href="/#book-demo"', 'href="mailto:' + outside + '"').replace('Contact us', outside);
+  assert.notDeepEqual(check(dirty), []);
 });
 
 test('security pin RED: contact swapped to a webmail address fails', () => {
   const webmail = 'someone' + '@' + 'gmail.com';
-  assert.notDeepEqual(check(HEAD.split(ROLE_ADDRESS).join(webmail)), []);
+  const dirty = HEAD.replace('href="/#book-demo"', 'href="mailto:' + webmail + '"').replace('Contact us', webmail);
+  assert.notDeepEqual(check(dirty), []);
 });
 
 test('security pin RED: duplicated contact line fails', () => {

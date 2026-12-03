@@ -262,7 +262,7 @@
         
         <div class="form-group">
           <label for="email">Work Email</label>
-          <input type="email" id="email" name="email" placeholder="sarah@acmecorp.com" required>
+          <input type="email" id="email" name="email" placeholder="Contact us" required>
         </div>
         
         <div class="form-group">
@@ -326,15 +326,13 @@
         name: document.getElementById('name').value.trim(),
         email: document.getElementById('email').value.trim(),
         company: document.getElementById('company').value.trim(),
-        agent: urlParams.get('agent') || '',
-      };
+        agent: urlParams.get('agent') || ''};
       
       try {
         const resp = await fetch(API_BASE + '/api/signup', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
-        });
+          body: JSON.stringify(data)});
         
         const result = await resp.json();
         
@@ -346,8 +344,7 @@
         const session = {
           token: result.token,
           user: result.user,
-          expiry: Date.now() + (7 * 24 * 60 * 60 * 1000),
-        };
+          expiry: Date.now() + (7 * 24 * 60 * 60 * 1000)};
         localStorage.setItem('agent_session', JSON.stringify(session));
         
         document.getElementById('confirmEmail').textContent = data.email;

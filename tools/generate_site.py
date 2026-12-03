@@ -7,7 +7,7 @@ import shutil
 # These generators do not run as committed (existing SyntaxError). Use
 # tools/apply-contact-mode.mjs to render either card-G contact mode into the published tree.
 ROLE_ADDRESS = "pending-role-address" + "@" + "a-gent.co"
-CONTACT_MODE = "role-mailbox"
+CONTACT_MODE = "contact-form"
 CONTACT_FORM_HREF = "/#book-demo"
 CONTACT_FORM_LABEL = "Contact us"
 
@@ -43,8 +43,7 @@ platform_pages = [
     ('social-media-scheduling', 'Social Signal Scheduling', 'Coordinate outbound with social touches, content prompts, and campaign moments where appropriate.', 'The platform supports broader revenue motion without turning the public site into a list of internal tools.'),
     ('crm-integration', 'CRM Workflow Integration', 'Keep customer-system updates aligned with outreach, replies, ownership, and next-step status.', 'Fleet can connect with a company’s CRM workflow without advertising A-Gent’s internal operating tools.'),
     ('supabase-backend', 'Secure Data Foundation', 'The platform is built around structured data, tenant isolation, and secure operational workflows.', 'A-Gent Fleet is designed for multi-tenant execution and governed customer data handling.'),
-    ('multi-tenant-scaling', 'Multi-Tenant Scaling', 'Each organization gets isolated workflows, role-aware access, and scalable outbound operations.', 'Fleet is designed to grow from focused teams to more complex revenue organizations.'),
-]
+    ('multi-tenant-scaling', 'Multi-Tenant Scaling', 'Each organization gets isolated workflows, role-aware access, and scalable outbound operations.', 'Fleet is designed to grow from focused teams to more complex revenue organizations.')]
 
 core_routes = ['/', '/platform', '/consulting', '/fleet', '/signup', '/assessment', '/privacy', '/blog']
 all_routes = core_routes + [f'/platform/{slug}' for slug, *_ in platform_pages]
@@ -331,7 +330,7 @@ def org_schema():
         'name': 'A-Gent',
         'url': SITE,
         'description': 'A-Gent builds A-Gent Fleet, an AI SDR platform for B2B SaaS teams, and provides AI consulting for bespoke revenue automation systems.',
-        'email': 'pending-role-address@a-gent.co',
+        'email': 'Contact us',
         'sameAs': [FLEET]
     }
 
@@ -609,7 +608,7 @@ def home_page():
       msg.className = 'form-message success'; msg.textContent = 'Demo request received. We created your CRM lead.';
       form.reset();
     } catch (err) {
-      msg.className = 'form-message error'; msg.textContent = 'Submission failed. Please email pending-role-address@a-gent.co and mention Book Demo.';
+      msg.className = 'form-message error'; msg.textContent = 'Submission failed. Please use the contact form and mention Book Demo.';
       console.warn('Demo lead submission failed', err);
     }
   });
@@ -664,7 +663,7 @@ def assessment_page():
     return head('AI Revenue Assessment | A-Gent', desc, '/assessment') + nav() + f'''
 <main>
   <section class="hero"><div class="container hero-grid"><div><div class="status-pill">Assessment</div><h1>Map the gap before you <span class="gold">automate revenue</span>.</h1><p class="lede">Use the assessment to decide whether Fleet is the right packaged path or whether your team needs a custom consulting build.</p></div><aside class="console-card"><div class="console-top"><div><div class="console-kicker">Assessment Inputs</div><div class="console-title">ICP • Data • Workflow • Risk</div></div></div><p style="margin-top:1rem">The best AI systems start with a clear current state, desired future state, and a sober view of the gap.</p></aside></div></section>
-  <section class="section"><div class="container"><div class="form-panel card"><div class="offer-label">Assessment request</div><h2 style="font-size:2rem;margin-bottom:1rem">Tell us what you want to improve.</h2><p class="notice">This static request panel preserves the assessment page and directs serious buyers to the next best action. Use the Launch Console for Fleet access or email pending-role-address@a-gent.co for consulting intake.</p><div class="cta-row"><a class="btn btn-primary" href="/assessment">Start Free AI Assessment</a><a class="btn btn-secondary" href="{FLEET_LOGIN}">Launch Console</a></div></div></div></section>
+  <section class="section"><div class="container"><div class="form-panel card"><div class="offer-label">Assessment request</div><h2 style="font-size:2rem;margin-bottom:1rem">Tell us what you want to improve.</h2><p class="notice">This static request panel preserves the assessment page and directs serious buyers to the next best action. Use the Launch Console for Fleet access or email Contact us for consulting intake.</p><div class="cta-row"><a class="btn btn-primary" href="/assessment">Start Free AI Assessment</a><a class="btn btn-secondary" href="{FLEET_LOGIN}">Launch Console</a></div></div></div></section>
 </main>
 ''' + footer()
 
@@ -672,7 +671,7 @@ def assessment_page():
 def privacy_page():
     desc = 'A-Gent privacy information for the public marketing site, A-Gent Fleet, and AI Consulting inquiries.'
     return head('Privacy | A-Gent', desc, '/privacy') + nav() + '''
-<main><section class="hero"><div class="container copy-block"><div class="status-pill">Privacy</div><h1>Privacy and <span class="gold">data handling</span>.</h1><p class="lede">A-Gent’s public marketing site explains Fleet and Consulting. Customer data for product workflows is handled through the appropriate Fleet application environment and agreed implementation scope.</p></div></section><section class="section"><div class="container copy-block"><h2>Public site privacy</h2><p>This marketing site is designed to provide information about A-Gent Fleet and AI Consulting. If you contact A-Gent, the information you provide may be used to respond to your request, evaluate fit, and coordinate next steps.</p><h2 style="margin-top:2rem">Product and consulting data</h2><p>Fleet product workflows and consulting engagements may involve separate customer data, access controls, and implementation agreements. A-Gent aims to use only the information necessary to provide the requested service and operate the relevant workflow.</p><h2 style="margin-top:2rem">Contact</h2><p>For privacy questions, contact pending-role-address@a-gent.co.</p></div></section></main>
+<main><section class="hero"><div class="container copy-block"><div class="status-pill">Privacy</div><h1>Privacy and <span class="gold">data handling</span>.</h1><p class="lede">A-Gent’s public marketing site explains Fleet and Consulting. Customer data for product workflows is handled through the appropriate Fleet application environment and agreed implementation scope.</p></div></section><section class="section"><div class="container copy-block"><h2>Public site privacy</h2><p>This marketing site is designed to provide information about A-Gent Fleet and AI Consulting. If you contact A-Gent, the information you provide may be used to respond to your request, evaluate fit, and coordinate next steps.</p><h2 style="margin-top:2rem">Product and consulting data</h2><p>Fleet product workflows and consulting engagements may involve separate customer data, access controls, and implementation agreements. A-Gent aims to use only the information necessary to provide the requested service and operate the relevant workflow.</p><h2 style="margin-top:2rem">Contact</h2><p>For privacy questions, contact Contact us.</p></div></section></main>
 ''' + footer()
 
 

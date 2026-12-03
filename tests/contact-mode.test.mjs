@@ -102,8 +102,8 @@ test('general contact count in published output equals origin/main (computed in 
   assert.equal(option2Count, mainCount, 'option 2 count ' + option2Count + ' != main ' + mainCount);
 });
 
-test('option 1 real tree: published files contain no personal addresses; allow-listed site-domain addresses only', () => {
-  assert.equal(CONTACT_MODE, 'role-mailbox');
+test('committed tree: published files contain no personal addresses; allow-listed site-domain addresses only', () => {
+  assert.equal(CONTACT_MODE, 'contact-form');
   const files = publishedTextFiles(ROOT);
   assert.ok(files.length > 200, 'expected the published text tree, got ' + files.length);
   const leaks = [];
@@ -153,7 +153,7 @@ test('option 2 real tree: a rendered copy has 0 personal forms; mailto and addre
 test('generators declare the same CONTACT_MODE, ROLE_ADDRESS and form href as the JS config', () => {
   for (const file of ['tools/generate_site.py', 'generator/generate_site.py']) {
     const t = readFileSync(join(ROOT, file), 'utf8');
-    assert.match(t, /CONTACT_MODE\s*=\s*["']role-mailbox["']/);
+    assert.match(t, /CONTACT_MODE\s*=\s*["']contact-form["']/);
     assert.match(t, /CONTACT_FORM_HREF\s*=\s*["']\/#book-demo["']/);
     assert.ok(t.includes("pending-role-address") && t.includes("a-gent.co"), file + ' must mention the role address constant');
     assert.match(t, /ROLE_ADDRESS\s*=/);

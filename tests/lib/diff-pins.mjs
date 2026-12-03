@@ -28,13 +28,19 @@ const lineAddresses = (s) => new Set([...emails(s), ...emails(decodeObfuscation(
  * Check a `git diff --unified=0` of one file. Allowed changes:
  *  - an address swap: within one hunk, the k-th removed line pairs with the k-th added
  *    line (same counts) and the pair is identical once addresses are masked;
+ *  - or the added line equals one of `allowedPairedExact` (the option-2 security contact
+ *    form-link rewrite);
  *  - a line added with no removed partner only if it equals one of `extraAddedExact`.
  * Every added line, paired or not, is address-checked (raw and decoded): an address that the
  * paired removed line did not already carry must be in `allowedAddresses`.
  * Anything else (unpaired removals, an outside address, a duplicated or moved line) fails.
  * Returns a list of problems (empty = OK).
  */
-export function checkAddressOnlyDiff(diffText, { allowedAddresses = [ROLE_ADDRESS], extraAddedExact = [], extraAddedOk } = {}) {
+/** Exact option-2 rewrite of the security-page contact sentence (main had a mailto there). */
+export const SECURITY_CONTACT_FORM_LINE =
+  '      <p>We do not publish a data-retention schedule on this page. To request deletion of personal data, or to report a security issue, contact <a href="/#book-demo" data-demo-open>Contact us</a>.</p>';
+
+export function checkAddressOnlyDiff(diffText, { allowedAddresses = [ROLE_ADDRESS], extraAddedExact = [], extraAddedOk, allowedPairedExact = [SECURITY_CONTACT_FORM_LINE] } = {}) {
   const allowed = new Set(allowedAddresses.map((a) => a.toLowerCase()));
   const exact = new Set(extraAddedExact);
   const problems = [];
@@ -65,9 +71,10 @@ export function checkAddressOnlyDiff(diffText, { allowedAddresses = [ROLE_ADDRES
       for (const p of h.plus) checkAdded(p, new Set());
       continue;
     }
+    const pairedOk = new Set(allowedPairedExact || []);
     h.minus.forEach((m, i) => {
       const p = h.plus[i];
-      if (mask(m) !== mask(p)) problems.push('changed line is not an address-only swap: ' + mask(p));
+      if (mask(m) !== mask(p) && !pairedOk.has(p)) problems.push('changed line is not an address-only swap: ' + mask(p));
       checkAdded(p, lineAddresses(m));
     });
   }
@@ -80,8 +87,7 @@ export function checkAddressOnlyDiff(diffText, { allowedAddresses = [ROLE_ADDRES
  */
 export function slotAllowList() {
   return new Set([
-    'docs/trust/claims-evidence.md\u0000- The `{{MARK: security contact email}}` slot was filled on 24 November 2026 with the address the owner supplied ('
-      + '' + ROLE_ADDRESS + ') as a `mailto:` link. No `{{MARK` slots remain on the security page.',
+    'docs/trust/claims-evidence.md\u0000- The `{{MARK: security contact email}}` slot was filled on 24 November 2026 with the address the owner supplied (Contact us) as a link to `/#book-demo`. No `{{MARK` slots remain on the security page.',
   ]);
 }
 

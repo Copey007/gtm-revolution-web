@@ -164,9 +164,8 @@ test('diff against main introduces no unresolved review slots and does not touch
   }
 });
 
-test('security page copy is untouched (favicon links and the role-address swap only)', () => {
-  // Exact pin: every removed line must pair 1:1 (within its hunk) with an added line that is
-  // identical except for the contact address, and the new address must be the role address.
+test('security page copy is untouched (favicon links and the contact-form rewrite only)', () => {
+  // Exact pin: favicon additions plus the option-2 contact-form rewrite of the contact sentence.
   const diff = execSync('git diff --unified=0 origin/main -- security/index.html', { cwd: ROOT, encoding: 'utf8' });
   // Lines added on their own must equal one of the exact favicon tags; every added line is
   // address-checked, so an outside address fails wherever it appears.
@@ -174,13 +173,14 @@ test('security page copy is untouched (favicon links and the role-address swap o
   assert.deepEqual(problems, []);
 });
 
-test('contact strings use an a-gent.co role address and no unresolved review slots are introduced', () => {
+test('contact strings use the book-demo form path (no personal webmail, no unresolved review slots)', () => {
   const slot = '{' + '{MARK';
   for (const f of ['index.html', 'privacy/index.html', 'generator/generate_site.py', 'tools/generate_site.py']) {
     const t = readFileSync(join(ROOT, f), 'utf8');
     assert.equal(t.includes(slot), false, f);
     assert.equal(/@gmail\.com/i.test(t), false, f);
-    assert.match(t, /[a-z-]+@a-gent\.co/, f);
+    if (f.endsWith('.py')) assert.match(t, /pending-role-address/);
+    else assert.match(t, /\/#book-demo/, f);
   }
   const idx = readFileSync(join(ROOT, 'index.html'), 'utf8');
   assert.match(idx, /sb_publishable_/);

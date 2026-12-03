@@ -225,7 +225,7 @@
           <form id="leadForm" onsubmit="handleLeadSubmit(event)">
             <div class="form-group">
               <label>Work Email</label>
-              <input type="email" class="form-input" placeholder="you@company.com" required>
+              <input type="email" class="form-input" placeholder="Contact us" required>
             </div>
             <div class="form-group">
               <label>Your Role</label>
@@ -478,8 +478,7 @@
         const resp = await fetch(API_BASE + '/api/signup', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: email.split('@')[0], email, company, utm: 'direct' }),
-        });
+          body: JSON.stringify({ name: email.split('@')[0], email, company, utm: 'direct' })});
         const result = await resp.json();
         if (!resp.ok) throw new Error(result.error || 'Failed');
         setTimeout(() => {

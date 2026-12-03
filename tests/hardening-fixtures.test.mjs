@@ -38,7 +38,7 @@ const withLineAt = (text, idx, line) => { const l = text.split('\n'); l.splice(i
 const headIdx = BASE.split('\n').findIndex((l) => l.includes('</head>'));
 
 // ---- 1. security pin: every added line is address-checked; only exact favicon tags may be added
-test('pin GREEN: the head role-address swap passes', () => {
+test('pin GREEN: the head contact-form rewrite passes', () => {
   assert.deepEqual(pinCheck(HEAD), []);
 });
 test('pin GREEN: each exact favicon tag may be added on its own', () => {
@@ -56,8 +56,7 @@ test('pin RED: a near-copy of a favicon tag (changed href) fails', () => {
   assert.notDeepEqual(pinCheck(withLineAt(BASE, headIdx, tag.replace(/href="[^"]*"/, 'href="/other.ico"'))), []);
 });
 test('pin RED: an outside address added beside the role address on the swapped line fails', () => {
-  const role0 = role.ROLE_ADDRESS;
-  assert.notDeepEqual(pinCheck(HEAD.replace(role0 + '</a>', role0 + '</a> or ' + OUTSIDE)), []);
+  assert.notDeepEqual(pinCheck(HEAD.replace('Contact us</a>', 'Contact us</a> or ' + OUTSIDE)), []);
 });
 test('pin RED: a percent-encoded outside mailto on an added line fails', () => {
   const enc = OUTSIDE.replace('@', '%40');
