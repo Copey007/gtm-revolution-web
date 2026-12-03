@@ -3,6 +3,8 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { test } from 'node:test';
 import { execSync } from 'node:child_process';
+import { checkAddressOnlyDiff, slotHits } from './lib/diff-pins.mjs';
+import * as pins from './lib/diff-pins.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 
@@ -155,25 +157,30 @@ test('diff against main introduces no unresolved review slots and does not touch
     if (file.startsWith('tests/')) continue;
     const abs = join(ROOT, file);
     if (!existsSync(abs) || statSync(abs).isDirectory()) continue;
+    // docs/ is published, so it is scanned too; only exact historical lines in
+    // slotAllowList() (file + full line content) may mention the slot marker.
     const body = readFileSync(abs, 'utf8');
-    assert.equal(body.includes(slot), false, file);
+    assert.deepEqual(slotHits(file, body, slot), [], file);
   }
 });
 
-test('security page copy is untouched (favicon links only)', () => {
-  const diff = execSync('git diff origin/main -- security/index.html', { cwd: ROOT, encoding: 'utf8' });
-  const minus = diff.split('\n').filter((l) => l.startsWith('-') && !l.startsWith('---'));
-  const plus = diff.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++'));
-  assert.equal(minus.length, 0, `unexpected removals in security/index.html:\n${minus.join('\n')}`);
-  assert.ok(plus.every((l) => /favicon|apple-touch|icon\.svg|webmanifest|theme-color|W1 \/ AG-11/.test(l)), plus.join('\n'));
+test('security page copy is untouched (favicon links and the contact-form rewrite only)', () => {
+  // Exact pin: favicon additions plus the option-2 contact-form rewrite of the contact sentence.
+  const diff = execSync('git diff --unified=0 origin/main -- security/index.html', { cwd: ROOT, encoding: 'utf8' });
+  // Lines added on their own must equal one of the exact favicon tags; every added line is
+  // address-checked, so an outside address fails wherever it appears.
+  const problems = checkAddressOnlyDiff(diff, { extraAddedExact: pins.FAVICON_TAGS });
+  assert.deepEqual(problems, []);
 });
 
-test('Gmail contact strings and unresolved review slots are not introduced; form error copy stays on main', () => {
+test('contact strings use the book-demo form path (no personal webmail, no unresolved review slots)', () => {
   const slot = '{' + '{MARK';
   for (const f of ['index.html', 'privacy/index.html', 'generator/generate_site.py', 'tools/generate_site.py']) {
     const t = readFileSync(join(ROOT, f), 'utf8');
     assert.equal(t.includes(slot), false, f);
-    assert.match(t, /mark\.cope\.roarr@gmail\.com/, f);
+    assert.equal(/@gmail\.com/i.test(t), false, f);
+    if (f.endsWith('.py')) assert.match(t, /pending-role-address/);
+    else assert.match(t, /\/#book-demo/, f);
   }
   const idx = readFileSync(join(ROOT, 'index.html'), 'utf8');
   assert.match(idx, /sb_publishable_/);

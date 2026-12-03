@@ -53,7 +53,7 @@ for (const page of ['pricing/index.html', 'dashboard/pricing/index.html']) {
     for (const f of FEATURES.growth) assert.ok(html.includes(f), f);
     for (const f of FEATURES.enterprise) assert.ok(html.includes(f), f);
     assert.equal(/testimonial|as featured in|trusted by/i.test(html), false);
-    assert.equal(/mark\.cope\.roarr@gmail\.com/.test(html), false);
+    assert.equal(/@gmail\.com/i.test(html), false);
   });
 }
 

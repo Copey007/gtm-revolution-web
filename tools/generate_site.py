@@ -3,6 +3,15 @@ from html import escape
 import json
 import shutil
 
+# Synced with tests/lib/role-address.mjs (enforced by tests/contact-mode.test.mjs).
+# These generators do not run as committed (existing SyntaxError). Use
+# tools/apply-contact-mode.mjs to render either card-G contact mode into the published tree.
+ROLE_ADDRESS = "pending-role-address" + "@" + "a-gent.co"
+CONTACT_MODE = "contact-form"
+CONTACT_FORM_HREF = "/#book-demo"
+CONTACT_FORM_LABEL = "Contact us"
+
+
 AGENT_LOGO_MASTER_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="420" viewBox="0 0 1600 420" role="img" aria-labelledby="title desc">\n  <title id="title">A-Gent Logo</title>\n  <desc id="desc">Stylized metallic gold A mark followed by cream -Gent wordmark on a transparent background.</desc>\n  <defs>\n    <linearGradient id="goldStroke" x1="0" y1="0" x2="1" y2="1">\n      <stop offset="0%" stop-color="#fffdf0"/>\n      <stop offset="14%" stop-color="#ffffff"/>\n      <stop offset="32%" stop-color="#ffe98e"/>\n      <stop offset="57%" stop-color="#d4af37"/>\n      <stop offset="82%" stop-color="#b68b20"/>\n      <stop offset="100%" stop-color="#7c5d12"/>\n    </linearGradient>\n    <linearGradient id="goldDeep" x1="0" y1="0" x2="1" y2="1">\n      <stop offset="0%" stop-color="#fff1a8"/>\n      <stop offset="28%" stop-color="#edcf63"/>\n      <stop offset="62%" stop-color="#d4af37"/>\n      <stop offset="100%" stop-color="#876916"/>\n    </linearGradient>\n    <linearGradient id="creamText" x1="0" y1="0" x2="0" y2="1">\n      <stop offset="0%" stop-color="#fffdf4"/>\n      <stop offset="62%" stop-color="#f1ead3"/>\n      <stop offset="100%" stop-color="#d8cfad"/>\n    </linearGradient>\n  </defs>\n\n  <g transform="translate(72 42)">\n    <!-- restrained glow, built as translucent vector strokes to stay crisp on dark backgrounds -->\n    <path d="M42 274 L189 74" fill="none" stroke="#d4af37" stroke-width="52" stroke-linecap="round" stroke-linejoin="round" opacity="0.16"/>\n    <path d="M188 74 L286 277" fill="none" stroke="#d4af37" stroke-width="52" stroke-linecap="round" stroke-linejoin="round" opacity="0.16"/>\n    <path d="M121 187 L244 158" fill="none" stroke="#d4af37" stroke-width="43" stroke-linecap="round" stroke-linejoin="round" opacity="0.14"/>\n\n    <!-- metallic angular A / check-arrow mark -->\n    <path d="M42 274 L189 74" fill="none" stroke="url(#goldStroke)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M188 74 L286 277" fill="none" stroke="url(#goldDeep)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>\n    <path d="M121 187 L244 158" fill="none" stroke="url(#goldStroke)" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>\n\n    <!-- specular highlights matching the reference’s white-to-gold upper glint -->\n    <path d="M55 258 L177 91" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.86"/>\n    <path d="M204 97 L261 216" fill="none" stroke="#fff0a6" stroke-width="7" stroke-linecap="round" opacity="0.58"/>\n  </g>\n\n  <text x="350" y="250" font-family="DejaVu Sans, Arial Rounded MT Bold, Avenir Next, Nunito Sans, Inter, Helvetica Neue, Arial, sans-serif" font-size="142" font-weight="800" letter-spacing="-4" fill="#f6efd8">-Gent</text>\n</svg>'
 
 BASE = Path('/home/ubuntu/a-gent-marketing-restyle')
@@ -34,8 +43,7 @@ platform_pages = [
     ('social-media-scheduling', 'Social Signal Scheduling', 'Coordinate outbound with social touches, content prompts, and campaign moments where appropriate.', 'The platform supports broader revenue motion without turning the public site into a list of internal tools.'),
     ('crm-integration', 'CRM Workflow Integration', 'Keep customer-system updates aligned with outreach, replies, ownership, and next-step status.', 'Fleet can connect with a company’s CRM workflow without advertising A-Gent’s internal operating tools.'),
     ('supabase-backend', 'Secure Data Foundation', 'The platform is built around structured data, tenant isolation, and secure operational workflows.', 'A-Gent Fleet is designed for multi-tenant execution and governed customer data handling.'),
-    ('multi-tenant-scaling', 'Multi-Tenant Scaling', 'Each organization gets isolated workflows, role-aware access, and scalable outbound operations.', 'Fleet is designed to grow from focused teams to more complex revenue organizations.'),
-]
+    ('multi-tenant-scaling', 'Multi-Tenant Scaling', 'Each organization gets isolated workflows, role-aware access, and scalable outbound operations.', 'Fleet is designed to grow from focused teams to more complex revenue organizations.')]
 
 core_routes = ['/', '/platform', '/consulting', '/fleet', '/signup', '/assessment', '/privacy', '/blog']
 all_routes = core_routes + [f'/platform/{slug}' for slug, *_ in platform_pages]
@@ -322,7 +330,7 @@ def org_schema():
         'name': 'A-Gent',
         'url': SITE,
         'description': 'A-Gent builds A-Gent Fleet, an AI SDR platform for B2B SaaS teams, and provides AI consulting for bespoke revenue automation systems.',
-        'email': 'mark.cope.roarr@gmail.com',
+        'email': 'Contact us',
         'sameAs': [FLEET]
     }
 
@@ -600,7 +608,7 @@ def home_page():
       msg.className = 'form-message success'; msg.textContent = 'Demo request received. We created your CRM lead.';
       form.reset();
     } catch (err) {
-      msg.className = 'form-message error'; msg.textContent = 'Submission failed. Please email mark.cope.roarr@gmail.com and mention Book Demo.';
+      msg.className = 'form-message error'; msg.textContent = 'Submission failed. Please use the contact form and mention Book Demo.';
       console.warn('Demo lead submission failed', err);
     }
   });
@@ -655,7 +663,7 @@ def assessment_page():
     return head('AI Revenue Assessment | A-Gent', desc, '/assessment') + nav() + f'''
 <main>
   <section class="hero"><div class="container hero-grid"><div><div class="status-pill">Assessment</div><h1>Map the gap before you <span class="gold">automate revenue</span>.</h1><p class="lede">Use the assessment to decide whether Fleet is the right packaged path or whether your team needs a custom consulting build.</p></div><aside class="console-card"><div class="console-top"><div><div class="console-kicker">Assessment Inputs</div><div class="console-title">ICP • Data • Workflow • Risk</div></div></div><p style="margin-top:1rem">The best AI systems start with a clear current state, desired future state, and a sober view of the gap.</p></aside></div></section>
-  <section class="section"><div class="container"><div class="form-panel card"><div class="offer-label">Assessment request</div><h2 style="font-size:2rem;margin-bottom:1rem">Tell us what you want to improve.</h2><p class="notice">This static request panel preserves the assessment page and directs serious buyers to the next best action. Use the Launch Console for Fleet access or email mark.cope.roarr@gmail.com for consulting intake.</p><div class="cta-row"><a class="btn btn-primary" href="/assessment">Start Free AI Assessment</a><a class="btn btn-secondary" href="{FLEET_LOGIN}">Launch Console</a></div></div></div></section>
+  <section class="section"><div class="container"><div class="form-panel card"><div class="offer-label">Assessment request</div><h2 style="font-size:2rem;margin-bottom:1rem">Tell us what you want to improve.</h2><p class="notice">This static request panel preserves the assessment page and directs serious buyers to the next best action. Use the Launch Console for Fleet access or email Contact us for consulting intake.</p><div class="cta-row"><a class="btn btn-primary" href="/assessment">Start Free AI Assessment</a><a class="btn btn-secondary" href="{FLEET_LOGIN}">Launch Console</a></div></div></div></section>
 </main>
 ''' + footer()
 
@@ -663,7 +671,7 @@ def assessment_page():
 def privacy_page():
     desc = 'A-Gent privacy information for the public marketing site, A-Gent Fleet, and AI Consulting inquiries.'
     return head('Privacy | A-Gent', desc, '/privacy') + nav() + '''
-<main><section class="hero"><div class="container copy-block"><div class="status-pill">Privacy</div><h1>Privacy and <span class="gold">data handling</span>.</h1><p class="lede">A-Gent’s public marketing site explains Fleet and Consulting. Customer data for product workflows is handled through the appropriate Fleet application environment and agreed implementation scope.</p></div></section><section class="section"><div class="container copy-block"><h2>Public site privacy</h2><p>This marketing site is designed to provide information about A-Gent Fleet and AI Consulting. If you contact A-Gent, the information you provide may be used to respond to your request, evaluate fit, and coordinate next steps.</p><h2 style="margin-top:2rem">Product and consulting data</h2><p>Fleet product workflows and consulting engagements may involve separate customer data, access controls, and implementation agreements. A-Gent aims to use only the information necessary to provide the requested service and operate the relevant workflow.</p><h2 style="margin-top:2rem">Contact</h2><p>For privacy questions, contact mark.cope.roarr@gmail.com.</p></div></section></main>
+<main><section class="hero"><div class="container copy-block"><div class="status-pill">Privacy</div><h1>Privacy and <span class="gold">data handling</span>.</h1><p class="lede">A-Gent’s public marketing site explains Fleet and Consulting. Customer data for product workflows is handled through the appropriate Fleet application environment and agreed implementation scope.</p></div></section><section class="section"><div class="container copy-block"><h2>Public site privacy</h2><p>This marketing site is designed to provide information about A-Gent Fleet and AI Consulting. If you contact A-Gent, the information you provide may be used to respond to your request, evaluate fit, and coordinate next steps.</p><h2 style="margin-top:2rem">Product and consulting data</h2><p>Fleet product workflows and consulting engagements may involve separate customer data, access controls, and implementation agreements. A-Gent aims to use only the information necessary to provide the requested service and operate the relevant workflow.</p><h2 style="margin-top:2rem">Contact</h2><p>For privacy questions, contact Contact us.</p></div></section></main>
 ''' + footer()
 
 
