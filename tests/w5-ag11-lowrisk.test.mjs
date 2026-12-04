@@ -164,8 +164,9 @@ test('diff against main introduces no unresolved review slots and does not touch
   }
 });
 
-test('security page copy only gains footer Terms and Trust links (favicon / contact-form pins otherwise)', () => {
-  // Exact pin: prior favicon + contact-form allowances, plus the W7-AG-01 footer legal links.
+test('security page copy only gains footer Terms and Trust links and the draft legal-page sentences (favicon / contact-form pins otherwise)', () => {
+  // Exact pin: prior favicon + contact-form allowances, W7-AG-01 footer legal links, and the
+  // paired replacement of the stale /terms 404 sentences with pointers to draft /terms and /trust.
   const diff = execSync('git diff --unified=0 origin/main -- security/index.html', { cwd: ROOT, encoding: 'utf8' });
   const problems = checkAddressOnlyDiff(diff, {
     extraAddedExact: [...pins.FAVICON_TAGS, ...pins.LEGAL_FOOTER_TAGS],

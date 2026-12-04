@@ -141,3 +141,13 @@ test('site generators include footer Terms and Trust links and keep the Pricing 
     assert.equal(src.includes(SLOT), false, p);
   }
 });
+
+test('/security points at the draft /terms and /trust pages and does not claim they returned 404', () => {
+  const html = read('security/index.html');
+  assert.match(html, /href="\/terms"/);
+  assert.match(html, /href="\/trust"/);
+  assert.match(html, /Those drafts are not in effect/);
+  assert.equal(/returned HTTP 404 on 24 November 2026/.test(html), false);
+  assert.equal(/a-gent\.co\/dpa/.test(html), false);
+});
+

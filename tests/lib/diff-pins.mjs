@@ -46,7 +46,13 @@ const lineAddresses = (s) => new Set([...emails(s), ...emails(decodeObfuscation(
 export const SECURITY_CONTACT_FORM_LINE =
   '      <p>We do not publish a data-retention schedule on this page. To request deletion of personal data, or to report a security issue, contact <a href="/#book-demo" data-demo-open>Contact us</a>.</p>';
 
-export function checkAddressOnlyDiff(diffText, { allowedAddresses = [ROLE_ADDRESS], extraAddedExact = [], extraAddedOk, allowedPairedExact = [SECURITY_CONTACT_FORM_LINE] } = {}) {
+/** Exact /security copy replacements that point at the draft /terms and /trust pages (W7-AG-01). */
+export const SECURITY_LEGAL_DRAFT_LINES = Object.freeze([
+  '          <li>Draft terms of service and a trust page are under review at <a href="/terms">/terms</a> and <a href="/trust">/trust</a>. Those drafts are not in effect. We do not currently publish a data processing agreement.</li>',
+  '      <p class="sources">Sources for the in-progress database work: <a href="https://github.com/Copey007/mission-control/pull/5">mission-control#5</a>. Draft legal pages: <a href="/terms">/terms</a> and <a href="/trust">/trust</a>.</p>',
+]);
+
+export function checkAddressOnlyDiff(diffText, { allowedAddresses = [ROLE_ADDRESS], extraAddedExact = [], extraAddedOk, allowedPairedExact = [SECURITY_CONTACT_FORM_LINE, ...SECURITY_LEGAL_DRAFT_LINES] } = {}) {
   const allowed = new Set(allowedAddresses.map((a) => a.toLowerCase()));
   const exact = new Set(extraAddedExact);
   const problems = [];
