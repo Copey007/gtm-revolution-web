@@ -42,6 +42,40 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
+# W7-AG-01: keep draft /terms and /trust out of search indexes until counsel review is complete.
+[[headers]]
+  for = "/terms"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+[[headers]]
+  for = "/terms/"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+[[headers]]
+  for = "/terms.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+[[headers]]
+  for = "/terms/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+[[headers]]
+  for = "/trust"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+[[headers]]
+  for = "/trust/"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+[[headers]]
+  for = "/trust.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+[[headers]]
+  for = "/trust/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
 # Hold /pricing out of search indexes until the page is published (mirror /security).
 [[headers]]
   for = "/pricing"
@@ -257,5 +291,29 @@
 [[redirects]]
   from = "/security"
   to = "/security/index.html"
+  status = 200
+  force = true
+
+# W7-AG-01: canonical /terms and /trust are served from terms/index.html and trust/index.html.
+# /terms.html and /trust.html 301 to the pretty paths. Do not 301 between the pretty path and
+# the trailing-slash variant: Netlify Pretty URLs treats those as the same, so a 301 loops.
+[[redirects]]
+  from = "/terms.html"
+  to = "/terms"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/terms"
+  to = "/terms/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/trust.html"
+  to = "/trust"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/trust"
+  to = "/trust/index.html"
   status = 200
   force = true

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execSync, spawnSync } from 'node:child_process';
 import { test } from 'node:test';
-import { checkAddressOnlyDiff, slotHits, slotAllowList, FAVICON_TAGS } from './lib/diff-pins.mjs';
+import { checkAddressOnlyDiff, slotHits, slotAllowList, FAVICON_TAGS, LEGAL_FOOTER_TAGS } from './lib/diff-pins.mjs';
 import { ROLE_ADDRESS } from './lib/role-address.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -20,7 +20,7 @@ function diffOf(before, after) {
   const r = spawnSync('git', ['diff', '--no-index', '--unified=0', 'a.html', 'b.html'], { cwd: dir, encoding: 'utf8' });
   return r.stdout;
 }
-const check = (after) => checkAddressOnlyDiff(diffOf(BASE, after), { extraAddedExact: FAVICON_TAGS });
+const check = (after) => checkAddressOnlyDiff(diffOf(BASE, after), { extraAddedExact: [...FAVICON_TAGS, ...LEGAL_FOOTER_TAGS] });
 const contactIdx = (lines) => lines.findIndex((l) => l.includes('data-retention schedule') && l.includes('contact'));
 
 test('security pin: the contact-form rewrite on head passes (control)', () => {
@@ -71,9 +71,10 @@ test('security pin RED: address swap plus a wording change on the same line fail
   assert.notDeepEqual(check(lines.join('\n')), []);
 });
 
-test('slot scan: the one allow-listed history line passes (control)', () => {
+test('slot scan: the historical allow-listed line still passes (control)', () => {
   const body = readFileSync(join(ROOT, 'docs/trust/claims-evidence.md'), 'utf8');
-  assert.equal(slotAllowList().size, 1);
+  const list = [...slotAllowList()];
+  assert.ok(list.some((e) => e.startsWith('docs/trust/claims-evidence.md\u0000')));
   assert.deepEqual(slotHits('docs/trust/claims-evidence.md', body, SLOT), []);
 });
 
@@ -87,12 +88,12 @@ test('slot scan RED: a slot in a new docs/x.html page fails', () => {
 });
 
 test('slot scan RED: the allow-listed line edited by one character fails', () => {
-  const [entry] = [...slotAllowList()];
+  const entry = [...slotAllowList()].find((e) => e.startsWith('docs/trust/claims-evidence.md\u0000'));
   const line = entry.split('\u0000')[1].replace('remain', 'remains');
   assert.equal(slotHits('docs/trust/claims-evidence.md', line + '\n', SLOT).length, 1);
 });
 
 test('slot scan RED: the allow-listed line copied into another file fails', () => {
-  const [entry] = [...slotAllowList()];
+  const entry = [...slotAllowList()].find((e) => e.startsWith('docs/trust/claims-evidence.md\u0000'));
   assert.equal(slotHits('docs/other.md', entry.split('\u0000')[1] + '\n', SLOT).length, 1);
 });

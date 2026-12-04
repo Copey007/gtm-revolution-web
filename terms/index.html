@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- favicon set (W1 / AG-11, @Web Designer head-snippets.md §2) -->
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
+  <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#0a0a0c">
+  <title>Terms of Service (draft) | A-Gent</title>
+  <meta name="description" content="Draft A-Gent Terms of Service, pending counsel review. Not yet in effect.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:title" content="Terms of Service (draft) | A-Gent">
+  <meta property="og:description" content="Draft A-Gent Terms of Service, pending counsel review. Not yet in effect.">
+  <meta property="og:url" content="https://a-gent.co/terms">
+  <meta property="og:image" content="https://a-gent.co/assets/brand/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A-Gent — Always-on AI agents for GTM execution, plus the team to build them.">
+  <meta name="twitter:image" content="https://a-gent.co/assets/brand/og-image.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/fleet-master.css">
+  <style>
+    :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+    main:focus{outline:none}
+    html{scroll-padding-top:72px}
+    .skip-link{position:absolute;left:12px;top:-48px;z-index:100;padding:.6rem .9rem;border-radius:8px;background:var(--text);color:var(--bg);font:600 .85rem/1 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-decoration:none;transition:top .2s cubic-bezier(.4,0,.2,1)}
+    .skip-link:focus,.skip-link:focus-visible{top:12px;outline:2px solid var(--gold);outline-offset:2px}
+    .nav-cta,.nav-toggle{display:none}
+    .nav.is-open{z-index:70}
+    @media (max-width:880px){
+      .js-nav .nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(10,10,12,.97)}
+      .nav-inner{height:56px;flex-wrap:nowrap;padding:0}
+      .wordmark img{height:28px;max-width:150px;width:auto}
+      .nav-cta{display:inline-flex;min-height:40px;padding:.5rem .8rem;margin-left:auto;font-size:.8rem}
+      .js-nav .nav-toggle{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;min-width:44px;padding:0 .75rem;border:1px solid var(--line-strong);border-radius:8px;background:rgba(255,255,255,.03);color:var(--text);font:500 .82rem/1 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer}
+      .nav-toggle-bars{position:relative;width:16px;height:1.5px;background:currentColor;border-radius:1px}
+      .nav-toggle-bars::before,.nav-toggle-bars::after{content:"";position:absolute;left:0;width:16px;height:1.5px;background:currentColor;border-radius:1px;transition:transform .2s cubic-bezier(.4,0,.2,1)}
+      .nav-toggle-bars::before{top:-5px}.nav-toggle-bars::after{top:5px}
+      .nav-toggle[aria-expanded="true"] .nav-toggle-bars{background:transparent}
+      .nav-toggle[aria-expanded="true"] .nav-toggle-bars::before{transform:translateY(5px) rotate(45deg)}
+      .nav-toggle[aria-expanded="true"] .nav-toggle-bars::after{transform:translateY(-5px) rotate(-45deg)}
+      .js-nav .nav-links{position:fixed;z-index:60;top:0;right:0;bottom:0;width:min(86vw,360px);display:flex;flex-direction:column;align-items:stretch;gap:.25rem;padding:72px 1rem calc(1.25rem + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-left:1px solid var(--line-strong);box-shadow:0 1px 3px rgba(0,0,0,.2),0 12px 40px rgba(0,0,0,.35);transform:translateX(100%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.7,.2,1),visibility 0s linear .28s}
+      .js-nav .nav-links.is-open{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.7,.2,1),visibility 0s}
+      .js-nav .nav-links .nav-link,.js-nav .nav-links .launch-link{justify-content:flex-start;min-height:48px;padding:.75rem .9rem;font-size:1rem;color:var(--text)}
+      .js-nav .nav-links .nav-link[aria-current="page"]{color:var(--gold);background:var(--gold-soft)}
+      .js-nav .nav-links .demo-link{order:-1;justify-content:center;margin-bottom:.5rem;background:#f5f5f7;color:#0a0a0c;font-weight:600}
+      .js-nav .nav-links .launch-link{margin-top:auto;justify-content:center}
+      .js-nav .nav-toggle{position:relative;z-index:61}
+      .nav-scrim{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.6);opacity:0;transition:opacity .2s linear}
+      .nav-scrim.is-open{opacity:1}
+      html.nav-locked{overflow:hidden}
+      html:not(.js-nav) .nav-inner{height:auto;flex-wrap:wrap;padding:.5rem 0}
+      html:not(.js-nav) .nav-links{width:100%;display:flex;flex-wrap:wrap;gap:.25rem}
+      html:not(.js-nav) .nav-cta{display:none}
+    }
+    @media (max-width:760px){ .hero{padding-top:3rem} }
+    @media (max-width:360px){ .nav-cta{display:none} }
+    @media (prefers-reduced-motion:reduce){
+      .js-nav .nav-links,.js-nav .nav-links.is-open,.nav-scrim,.nav-toggle-bars::before,.nav-toggle-bars::after,.skip-link{transition:none}
+    }
+    /* Page-local footer contrast: main's --dim token is below AA on --bg. */
+    .footer{color:var(--muted)}
+
+    .copy-block a{color:var(--gold);text-decoration:underline;text-underline-offset:2px}
+    .copy-block a:hover{color:var(--gold-bright)}
+    .copy-block a:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:2px}
+    .copy-block h2{margin:2.4rem 0 .8rem;font-size:1.35rem}
+    .copy-block h2:first-child{margin-top:0}
+    .copy-block ul,.copy-block ol{margin:0 0 1rem;padding-left:1.2rem;color:var(--muted)}
+    .copy-block li{margin:0 0 .45rem;line-height:1.55}
+    .copy-block li strong{color:var(--text)}
+    .copy-block .sources{margin:.35rem 0 1.1rem;font-size:.88rem;color:var(--muted)}
+    .callout{margin:0 0 1.2rem;padding:1.1rem 1.2rem;border:1px solid var(--line-strong);border-radius:16px;background:var(--surface)}
+    .callout p:last-child{margin-bottom:0}
+    .copy-block .updated{margin-top:2.4rem;font-size:.88rem}
+    .slot{color:var(--gold);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+    code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;color:var(--text);background:var(--surface-2);padding:.1em .35em;border-radius:4px;word-break:break-word}
+    #draft-banner{margin:1.25rem 0 0;padding:1.1rem 1.2rem;border:2px solid var(--gold);border-radius:16px;background:var(--gold-soft);color:var(--text)}
+    #draft-banner strong{color:var(--gold-bright,var(--gold));letter-spacing:.02em}
+    #on-this-page{margin:1.6rem 0 0;padding:1.1rem 1.2rem;border:1px solid var(--line-strong);border-radius:16px;background:var(--surface)}
+    #on-this-page h2{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+    #on-this-page ol{margin:0;padding-left:1.2rem;columns:2;column-gap:1.5rem}
+    #on-this-page li{break-inside:avoid;margin:0 0 .4rem;line-height:1.45}
+    @media (max-width:640px){#on-this-page ol{columns:1}}
+    .mark-slot{display:inline;color:#0a0a0c;background:var(--gold);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;font-weight:700;padding:.12em .4em;border-radius:4px;white-space:normal;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+    .status-chip{display:inline-block;margin-left:.4rem;padding:.15rem .6rem;border:1px solid var(--gold);border-radius:999px;background:var(--gold-soft);color:var(--gold);font-size:.75rem;font-weight:700;letter-spacing:.04em;vertical-align:middle}
+    .legal-h2-row{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:2.4rem 0 .8rem}
+    .legal-h2-row h2{margin:0}
+    .copy-block{max-width:42rem}
+
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="site-shell">
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="wordmark" href="/" aria-label="A-Gent home"><img src="/assets/brand/agent-logo-master.svg" alt="A-Gent" width="1600" height="420"></a>
+    <a class="btn btn-primary nav-cta" data-demo-open href="/#book-demo">Book a Demo</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
+      <span class="nav-toggle-bars" aria-hidden="true"></span>
+      <span class="nav-toggle-label">Menu</span>
+    </button>
+    <nav class="nav-links" id="site-nav" aria-label="Primary navigation">
+      <a class="nav-link" href="/consulting">AI Consulting</a>
+      <a class="nav-link" href="/platform">Platform</a>
+      <a class="nav-link" href="/modules">Modules</a>
+      <a class="nav-link" href="/about">About</a>
+      <a class="nav-link" href="/blog/">Blog</a>
+      <a class="nav-link demo-link" data-demo-open href="/#book-demo">Book a Demo</a>
+      <a class="launch-link" href="https://fleet.a-gent.co/login">Launch Console</a>
+    </nav>
+  </div>
+</header>
+<div class="nav-scrim" hidden></div>
+
+<main id="main" tabindex="-1">
+  <section class="hero">
+    <div class="container copy-block">
+      <div class="status-pill">Terms</div>
+      <h1>Terms of <span class="gold">Service</span>.</h1>
+      <p class="lede">A working draft of the terms that would govern use of A-Gent, adapted from the AskArlen terms draft so the umbrella brand stays consistent. These terms are not in effect.</p>
+      <div id="draft-banner" role="note">
+        <strong>DRAFT — pending counsel review.</strong> These terms are a working draft for legal review. They are not in effect and are not an offer. Items highlighted as <span class="mark-slot">{{MARK: …}}</span> are open questions for counsel or the owner to confirm or change. Nothing here changes how the <a href="/privacy">privacy</a> notice works today.
+      </div>
+      <nav id="on-this-page" aria-labelledby="on-this-page-title">
+        <h2 id="on-this-page-title">On this page</h2>
+        <ol>
+          <li><a href="#h-who">Who these terms are between</a></li>
+          <li><a href="#h-subscription">Your subscription</a></li>
+          <li><a href="#h-fees">Fees and payment</a></li>
+          <li><a href="#h-acceptable-use">Acceptable use</a></li>
+          <li><a href="#h-ai-output">AI-generated output</a></li>
+          <li><a href="#h-email-on-your-behalf">Email sent on your behalf</a></li>
+          <li><a href="#h-customer-data">Your data</a></li>
+          <li><a href="#h-dpa">Data processing addendum</a></li>
+          <li><a href="#h-confidentiality">Confidentiality and security</a></li>
+          <li><a href="#h-disclaimers">Disclaimers</a></li>
+          <li><a href="#h-liability">Limitation of liability</a></li>
+          <li><a href="#h-indemnity">Indemnities</a></li>
+          <li><a href="#h-changes">Changes to these terms</a></li>
+          <li><a href="#h-governing-law">Governing law and venue</a></li>
+          <li><a href="#h-general">General</a></li>
+        </ol>
+      </nav>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container copy-block">
+      <h2 id="h-who">Who these terms are between</h2>
+      <p>These Terms of Service (“Terms”) are an agreement between <span class="mark-slot">{{MARK: confirm the contracting legal entity for A-Gent / a-gent.co, plus its state of organisation and registered address}}</span>, which operates A-Gent (“A-Gent”, “we”, “us”), and the business or organisation that signs up for A-Gent (“Customer”, “you”).</p>
+      <p>They cover A-Gent Fleet (including the Sales Agent application), Mission Control, this marketing site at a-gent.co, and any A-Gent desktop apps or connectors you use with your account (together, the “Service”). <span class="mark-slot">{{MARK: confirm Service scope, including whether AI Consulting engagements are covered by these Terms or by a separate statement of work}}</span>. The person accepting these Terms confirms they have authority to bind the Customer. <span class="mark-slot">{{MARK: click-through acceptance versus a signed order form for each tier}}</span></p>
+
+      <h2 id="h-subscription">Your subscription</h2>
+      <p><strong>Term.</strong> Your subscription starts when you accept these Terms or your order and runs for the billing period you choose (for example, monthly or annual). <span class="mark-slot">{{MARK: available billing periods and any minimum term}}</span></p>
+      <p><strong>Renewal.</strong> Unless you cancel before the end of the current period, your subscription renews automatically for another period of the same length. We will remind you before an annual renewal. <span class="mark-slot">{{MARK: auto-renewal notice wording and timing under applicable automatic-renewal laws}}</span></p>
+      <p><strong>Cancellation.</strong> You can cancel at any time by contacting us (and, once available, from your account settings). Cancellation takes effect at the end of the current paid period; you keep access until then. <span class="mark-slot">{{MARK: refund policy for unused time (none, pro-rated, or only where the law requires)}}</span></p>
+      <p><strong>Suspension.</strong> We may suspend the Service if fees are overdue, or if your use breaks the acceptable use rules below or puts the Service or others at risk. Where we reasonably can, we will tell you first and give you time to fix the issue. <span class="mark-slot">{{MARK: notice and cure periods before suspension}}</span></p>
+
+      <h2 id="h-fees">Fees and payment</h2>
+      <p>Fees for each plan are the ones shown on our pricing page, or on your order if it says something different, at the time you subscribe or renew. The pricing page is itself a draft today: any amounts it shows are placeholders, not offers, until we publish final prices. <span class="mark-slot">{{MARK: whether the pricing page or an order form governs, and how price changes are notified before renewal}}</span></p>
+      <p>Payments are processed by our payment provider. Fees are charged in advance for each billing period and are exclusive of taxes, which you are responsible for except taxes on our income. <span class="mark-slot">{{MARK: tax wording, late-payment interest (if any) and collection costs}}</span></p>
+
+      <h2 id="h-acceptable-use">Acceptable use</h2>
+      <p>You are responsible for how your users use the Service. You and your users must not:</p>
+      <ul>
+        <li>Break any law or regulation, or anyone else’s rights, including privacy, anti-spam, intellectual property and consumer-protection laws.</li>
+        <li>Send unsolicited bulk email, buy or use scraped email lists, or contact people who have asked not to be contacted.</li>
+        <li>Upload content you do not have the right to use, or malware, or anything designed to harm systems or data.</li>
+        <li>Try to get into another customer’s data, probe or bypass our security, or overload the Service.</li>
+        <li>Use the Service to make decisions with legal or similarly significant effects on individuals (for example credit, housing, employment or insurance decisions) without human review.</li>
+        <li>Resell, sublicense or offer the Service to third parties unless we agree in writing, or copy it to build a competing product.</li>
+      </ul>
+      <p>We may remove content or suspend accounts that break these rules. <span class="mark-slot">{{MARK: whether to adopt a separate, linked Acceptable Use Policy instead of this list}}</span></p>
+
+      <h2 id="h-ai-output">AI-generated output</h2>
+      <p>The Service uses artificial intelligence to draft content such as emails, summaries and suggestions (“Output”). AI Output can be wrong, incomplete, out of date or unsuitable for your situation, and similar requests can produce different results.</p>
+      <p>We do not guarantee that any Output is accurate, complete, lawful for your use, or will achieve any business result. You are responsible for reviewing Output before you rely on it, send it or share it, and for the decisions you make with it. Output is not legal, financial, tax or other professional advice. <span class="mark-slot">{{MARK: allocation of rights in Output (assignment to Customer versus licence) and any limits on using Customer Data to improve models}}</span></p>
+      <p>We use third-party AI model providers to generate Output. <span class="mark-slot">{{MARK: confirm the sub-processor list and provider retention; do not treat any unpublished addendum as already in force}}</span></p>
+
+      <div class="legal-h2-row" id="email-on-your-behalf">
+        <h2 id="h-email-on-your-behalf">Email sent on your behalf</h2>
+        <span class="status-chip">PENDING counsel review</span>
+      </div>
+      <p><strong>Pending review:</strong> this section is proposed contract language only. It is waiting on a legal review of email sending and must not be relied on until that review is complete. <span class="mark-slot">{{MARK: whole email-sending section subject to counsel review; do not treat this as a description of live production behaviour}}</span></p>
+      <p><strong>Approval before send.</strong> Where a feature drafts an email to a prospect or other third party, the proposed rule is that it is approved in the Service before it is sent. Approving a message is your instruction to send it as approved. <span class="mark-slot">{{MARK: whether any feature may ever send without per-message approval, and if so on what written opt-in}}</span></p>
+      <p><strong>You are the sender.</strong> Emails sent through the Service on your behalf are sent in your name, from a sending address you authorise, through our email delivery provider, and you are the sender of record for them. We act as your service provider in sending them. <span class="mark-slot">{{MARK: sender-of-record and service-provider characterisation}}</span></p>
+      <p><strong>Your compliance and consent.</strong> You are responsible for making sure every email you approve complies with the laws that apply to it, including the U.S. CAN-SPAM Act (accurate headers and subject lines, a valid physical postal address, a working opt-out and honouring opt-outs promptly) and any other anti-spam or privacy laws in the recipient’s location. You are also responsible for having the recipient consent or other lawful basis that those laws require, and for the accuracy of the contact data you provide. <span class="mark-slot">{{MARK: indemnity from Customer for email-content and consent claims}}</span></p>
+      <p>We may pause sending, or refuse to send a message, if it appears to break these Terms or the law, or if bounce or complaint rates put sending reputation at risk. <span class="mark-slot">{{MARK: our right to pause sending, and any liability carve-out for messages paused or not delivered}}</span></p>
+
+      <h2 id="h-customer-data">Your data</h2>
+      <p>You keep all rights in the data you and your users put into the Service (“Customer Data”). You give us permission to host, process and transmit Customer Data only as needed to provide, secure and support the Service for you. <span class="mark-slot">{{MARK: use of aggregated or de-identified usage data}}</span></p>
+      <p>When your subscription ends you can export your Customer Data for a period after which we will delete it, except where we must keep it by law. <span class="mark-slot">{{MARK: export window and deletion timeline}}</span></p>
+
+      <h2 id="h-dpa">Data processing addendum</h2>
+      <p>We do not currently publish a data processing addendum, and these draft Terms do not incorporate one. <span class="mark-slot">{{MARK: confirm whether counsel will draft a data processing addendum, when it would be published, and how a customer can request one}}</span></p>
+
+      <h2 id="h-confidentiality">Confidentiality and security</h2>
+      <p>Each party will protect the other’s confidential information with reasonable care and use it only for this agreement. Our current security practices, limited to what we have checked, are described on our draft <a href="/trust">trust</a> page. <span class="mark-slot">{{MARK: whether the trust page is incorporated by reference or informational only}}</span></p>
+
+      <h2 id="h-disclaimers">Disclaimers</h2>
+      <p>Except as expressly stated in these Terms, the Service and all Output are provided “as is” and “as available”. To the fullest extent the law allows, we disclaim all other warranties, express or implied, including implied warranties of merchantability, fitness for a particular purpose, title and non-infringement, and any warranty that the Service will be uninterrupted or error-free. <span class="mark-slot">{{MARK: disclaimer scope, and whether to offer any limited service-level commitment}}</span></p>
+
+      <h2 id="h-liability">Limitation of liability</h2>
+      <p>To the fullest extent the law allows, neither party will be liable for any indirect, incidental, special, consequential or punitive damages, or for lost profits, revenue, goodwill or data, even if told they were possible. <span class="mark-slot">{{MARK: exclusion list}}</span></p>
+      <p>To the fullest extent the law allows, each party’s total liability arising out of or relating to these Terms is limited to the fees you paid us for the Service in the 12 months before the event giving rise to the claim. <span class="mark-slot">{{MARK: cap amount and period, and any fixed minimum for free or low-fee plans}}</span></p>
+      <p>These limits do not apply to your payment obligations, to either party’s indemnity obligations, or to liability that cannot be limited by law. <span class="mark-slot">{{MARK: carve-outs from the cap (for example breach of confidentiality, data protection, or the email indemnity)}}</span></p>
+
+      <h2 id="h-indemnity">Indemnities</h2>
+      <p>You will defend and indemnify us against third-party claims arising from Customer Data, from emails you approve for sending, or from your breach of the acceptable use rules. We will defend and indemnify you against third-party claims that the Service, as we provide it, infringes their intellectual property rights. <span class="mark-slot">{{MARK: mutual indemnity scope and procedure}}</span></p>
+
+      <h2 id="h-changes">Changes to these terms</h2>
+      <p>We may update these Terms. For material changes we will give you notice before they take effect, and the updated Terms apply from your next renewal unless you agree sooner. <span class="mark-slot">{{MARK: notice period and mechanism for changes}}</span></p>
+
+      <h2 id="h-governing-law">Governing law and venue</h2>
+      <p>These Terms are governed by the laws of the State of Tennessee, without regard to its conflict-of-laws rules. The state and federal courts located in Tennessee have exclusive jurisdiction over any dispute arising out of or relating to these Terms, and each party consents to that jurisdiction. <span class="mark-slot">{{MARK: county or city of venue, and whether to use arbitration, a jury-trial waiver or a class-action waiver instead of or alongside court venue}}</span></p>
+
+      <h2 id="h-general">General</h2>
+      <p>These Terms and any order are the entire agreement on this subject. If any part is unenforceable, the rest still applies. Neither party may assign these Terms without the other’s consent, except to a successor in a merger or sale of substantially all of its business. Neither party is liable for delays caused by events beyond its reasonable control. <span class="mark-slot">{{MARK: boilerplate (notices, assignment, force majeure, export and sanctions, publicity)}}</span></p>
+      <p>Questions about these Terms: <a href="/#book-demo" data-demo-open>Contact us</a>. <span class="mark-slot">{{MARK: confirm a dedicated legal contact address, or keep the site contact form}}</span></p>
+      <p class="updated">This page is a draft and is not listed in the site navigation. It is linked from the site footer so it can be reviewed.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="wordmark" href="/" aria-label="A-Gent home"><img src="/assets/brand/agent-logo-master.svg" alt="A-Gent" width="1600" height="420"></a>
+      <p style="margin-top:.7rem;max-width:520px">One platform, two ways to deploy &mdash; and everything your GTM motion needs.</p>
+      <p>&copy; 2026 A-Gent. All rights reserved.</p>
+    </div>
+    <div class="footer-links">
+      <a href="/consulting">AI Consulting</a>
+      <a href="/platform">Platform</a>
+      <a href="/modules">Modules</a>
+      <a href="/fleet">Fleet</a>
+      <a href="/assessment">Assessment</a>
+      <a href="/blog/">Blog</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="/trust">Trust</a>
+      <a href="https://fleet.a-gent.co/login">Launch Console</a>
+    </div>
+  </div>
+</footer>
+</div>
+
+<script>
+(function(){
+  var html=document.documentElement, btn=document.querySelector('.nav-toggle'), nav=document.getElementById('site-nav'),
+      scrim=document.querySelector('.nav-scrim'), header=document.querySelector('.nav'), label=btn&&btn.querySelector('.nav-toggle-label');
+  if(!btn||!nav) return;
+  var mq=window.matchMedia('(max-width: 880px)'); html.classList.add('js-nav'); btn.hidden=false;
+  var outside=[document.querySelector('main'),document.querySelector('footer'),document.querySelector('.skip-link'),document.querySelector('.wordmark'),document.querySelector('.nav-cta')];
+  function focusables(){return [btn].concat([].slice.call(nav.querySelectorAll('a[href],button:not([disabled])')));}
+  function setOpen(open){
+    btn.setAttribute('aria-expanded',String(open)); if(label) label.textContent=open?'Close':'Menu';
+    nav.classList.toggle('is-open',open); header.classList.toggle('is-open',open); html.classList.toggle('nav-locked',open);
+    scrim.hidden=!open; requestAnimationFrame(function(){scrim.classList.toggle('is-open',open);});
+    outside.forEach(function(el){ if(el){ if(open){el.setAttribute('inert','');} else {el.removeAttribute('inert');} } });
+    if(open){ var first=nav.querySelector('a[href]'); if(first) first.focus(); } else { btn.focus(); }
+  }
+  function isOpen(){return btn.getAttribute('aria-expanded')==='true';}
+  btn.addEventListener('click',function(){setOpen(!isOpen());});
+  scrim.addEventListener('click',function(){setOpen(false);});
+  nav.addEventListener('click',function(e){ if(e.target.closest('a')&&mq.matches&&isOpen()) setOpen(false); });
+  document.addEventListener('keydown',function(e){
+    if(!isOpen()) return;
+    if(e.key==='Escape'){ e.preventDefault(); setOpen(false); return; }
+    if(e.key==='Tab'){ var f=focusables(), i=f.indexOf(document.activeElement);
+      if(e.shiftKey&&(i<=0)){ e.preventDefault(); f[f.length-1].focus(); }
+      else if(!e.shiftKey&&i===f.length-1){ e.preventDefault(); f[0].focus(); } }
+  });
+  mq.addEventListener('change',function(e){ if(!e.matches&&isOpen()) setOpen(false); });
+})();
+</script>
+</body>
+</html>

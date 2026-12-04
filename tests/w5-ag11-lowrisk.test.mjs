@@ -164,12 +164,12 @@ test('diff against main introduces no unresolved review slots and does not touch
   }
 });
 
-test('security page copy is untouched (favicon links and the contact-form rewrite only)', () => {
-  // Exact pin: favicon additions plus the option-2 contact-form rewrite of the contact sentence.
+test('security page copy only gains footer Terms and Trust links (favicon / contact-form pins otherwise)', () => {
+  // Exact pin: prior favicon + contact-form allowances, plus the W7-AG-01 footer legal links.
   const diff = execSync('git diff --unified=0 origin/main -- security/index.html', { cwd: ROOT, encoding: 'utf8' });
-  // Lines added on their own must equal one of the exact favicon tags; every added line is
-  // address-checked, so an outside address fails wherever it appears.
-  const problems = checkAddressOnlyDiff(diff, { extraAddedExact: pins.FAVICON_TAGS });
+  const problems = checkAddressOnlyDiff(diff, {
+    extraAddedExact: [...pins.FAVICON_TAGS, ...pins.LEGAL_FOOTER_TAGS],
+  });
   assert.deepEqual(problems, []);
 });
 

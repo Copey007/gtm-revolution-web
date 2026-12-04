@@ -463,6 +463,8 @@ def footer():
       <a href="/assessment">Assessment</a>
       <a href="/signup">Signup</a>
       <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="/trust">Trust</a>
       <a href="{FLEET_LOGIN}">Launch Console</a>
     </div>
   </div>

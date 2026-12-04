@@ -45,6 +45,14 @@
 /security.html    /security    301!
 /security    /security/index.html    200!
 
+# W7-AG-01: canonical /terms and /trust are served from terms/index.html and trust/index.html.
+# /terms.html and /trust.html 301 to the pretty paths. Do not 301 between the pretty path and
+# the trailing-slash variant: Netlify Pretty URLs treats those as the same, so a 301 loops.
+/terms.html    /terms    301!
+/terms    /terms/index.html    200!
+/trust.html    /trust    301!
+/trust    /trust/index.html    200!
+
 # Retired blog slugs -> current posts (fix GSC 404s)
 /blog/ai-will-not-replace-your-sales-team    /blog/a-gent-ava-quinn-daily-ava-002-ai-will-not-replace-your-sales-team-it-will-expose-it/    301
 /blog/your-ai-sales-problem-is-not-a-tooling-problem    /blog/    301
