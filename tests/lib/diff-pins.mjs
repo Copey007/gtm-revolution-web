@@ -50,7 +50,7 @@ export const SECURITY_CONTACT_FORM_LINE =
 export const SECURITY_LEGAL_DRAFT_LINES = Object.freeze([
   '          <li>Draft terms of service and a trust page are under review at <a href="/terms">/terms</a> and <a href="/trust">/trust</a>. Those drafts are not in effect. We do not currently publish a data processing agreement.</li>',
   '      <p class="sources">Sources for the in-progress database work: <a href="https://github.com/Copey007/mission-control/pull/5">mission-control#5</a>. Draft legal pages: <a href="/terms">/terms</a> and <a href="/trust">/trust</a>.</p>',
-  '      <p class="updated">Last updated: 4 December 2026, America/New_York. This page is not listed in the site navigation while it is under review.</p>',
+  '      <p class="updated">Last updated: 4 December 2026, America/New_York. Dated evidence claims on this page were last checked on 24 November 2026. This page is not listed in the site navigation while it is under review.</p>',
 ]);
 
 export function checkAddressOnlyDiff(diffText, { allowedAddresses = [ROLE_ADDRESS], extraAddedExact = [], extraAddedOk, allowedPairedExact = [SECURITY_CONTACT_FORM_LINE, ...SECURITY_LEGAL_DRAFT_LINES] } = {}) {

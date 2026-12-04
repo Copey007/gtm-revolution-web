@@ -150,15 +150,21 @@ test('/security points at the draft /terms and /trust pages and does not claim t
   assert.equal(/returned HTTP 404 on 24 November 2026/.test(html), false);
   assert.equal(/a-gent\.co\/dpa/.test(html), false);
   assert.match(html, /Last updated: 4 December 2026, America\/New_York/);
+  assert.match(html, /Dated evidence claims on this page were last checked on 24 November 2026/);
   assert.equal(/Last checked:/.test(html), false);
-  assert.match(html, /24 November 2026/);
 });
 
 const CLAIM_PAGES = ['terms/index.html', 'trust/index.html', 'security/index.html'];
 const ENCRYPT_AT_REST_RE = /encrypt(?:ed|ion)\s+at\s+rest/i;
 const UPTIME_PCT_RE = /\d+(?:\.\d+)?\s*%\s*(?:uptime|availability)|(?:uptime|availability)\s*(?:of\s*)?\d+(?:\.\d+)?\s*%/i;
 const SLA_RE = /\b(?:service[-\s]level\s+agreements?|\bSLAs?\b|service[-\s]level\s+commitments?|uptime\s+commitments?)/i;
-const DENIAL_RE = /\bdo not\b|\bdon't\b|\bdoes not\b|\bwe hold no\b|\bnot claim\b|\bnot publish\b|\bnot offer\b|\bwhether to offer\b|\{\{\s*MARK:/i;
+const DENIAL_RE = /\bdo not\b|\bdon't\b|\bdoes not\b|\bwe hold no\b|\bnot claim\b|\bnot publish\b|\bnot offer\b|\bwhether to offer\b/i;
+const MARK_SLOT_RE = /\{\{\s*MARK:[^}]*\}\}/gi;
+
+/** Remove review-slot text so a claim in the same sentence as a slot is still evaluated. */
+function stripMarkSlots(text) {
+  return String(text).replace(MARK_SLOT_RE, ' ').replace(/\s+/g, ' ').trim();
+}
 
 function visibleText(html) {
   return String(html)
@@ -175,7 +181,12 @@ function sentences(text) {
 
 /** Sentences that make a positive (non-denial) claim matching `re`. */
 function positiveClaims(html, re) {
-  return sentences(visibleText(html)).filter((s) => re.test(s) && !DENIAL_RE.test(s));
+  const hits = [];
+  for (const sentence of sentences(visibleText(html))) {
+    const rest = stripMarkSlots(sentence);
+    if (rest && re.test(rest) && !DENIAL_RE.test(rest)) hits.push(sentence);
+  }
+  return hits;
 }
 
 test('claim blocker catches positive encryption-at-rest, uptime-percentage, and SLA sentences, and allows denials', () => {
@@ -186,6 +197,10 @@ test('claim blocker catches positive encryption-at-rest, uptime-percentage, and 
   assert.deepEqual(positiveClaims('We do not publish an uptime service level agreement.', SLA_RE), []);
   assert.deepEqual(positiveClaims('We do not publish an uptime commitment.', SLA_RE), []);
   assert.deepEqual(positiveClaims('whether to offer any limited service-level commitment.', SLA_RE), []);
+  assert.deepEqual(positiveClaims('{{MARK: disclaimer scope, and whether to offer any limited service-level commitment}}', SLA_RE), []);
+  assert.ok(positiveClaims('{{MARK: confirm scope}} Customer data is encrypted at rest.', ENCRYPT_AT_REST_RE).length);
+  assert.ok(positiveClaims('{{MARK: confirm scope}} We offer 99.9% uptime.', UPTIME_PCT_RE).length);
+  assert.ok(positiveClaims('{{MARK: confirm scope}} We publish a 99.9% uptime SLA.', SLA_RE).length);
 });
 
 for (const page of CLAIM_PAGES) {
