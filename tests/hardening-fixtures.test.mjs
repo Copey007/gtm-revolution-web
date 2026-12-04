@@ -33,7 +33,7 @@ function favicons() {
   assert.ok(Array.isArray(pins.FAVICON_TAGS) && pins.FAVICON_TAGS.length >= 7, 'exact favicon tag allowlist exists');
   return pins.FAVICON_TAGS;
 }
-const pinCheck = (after) => pins.checkAddressOnlyDiff(diffOf(BASE, after), { extraAddedExact: favicons() });
+const pinCheck = (after) => pins.checkAddressOnlyDiff(diffOf(BASE, after), { extraAddedExact: [...favicons(), ...pins.LEGAL_FOOTER_TAGS] });
 const withLineAt = (text, idx, line) => { const l = text.split('\n'); l.splice(idx, 0, line); return l.join('\n'); };
 const headIdx = BASE.split('\n').findIndex((l) => l.includes('</head>'));
 
