@@ -92,10 +92,12 @@
     #on-this-page li{break-inside:avoid;margin:0 0 .4rem;line-height:1.45}
     @media (max-width:640px){#on-this-page ol{columns:1}}
     .mark-slot{display:inline;color:#0a0a0c;background:var(--gold);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;font-weight:700;padding:.12em .4em;border-radius:4px;white-space:normal;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+    .mark-slot-example{white-space:nowrap}
     .status-chip{display:inline-block;margin-left:.4rem;padding:.15rem .6rem;border:1px solid var(--gold);border-radius:999px;background:var(--gold-soft);color:var(--gold);font-size:.75rem;font-weight:700;letter-spacing:.04em;vertical-align:middle}
     .legal-h2-row{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:2.4rem 0 .8rem}
     .legal-h2-row h2{margin:0}
-    .copy-block{max-width:42rem}
+    .copy-block{max-width:720px}
+    #on-this-page a{display:inline-flex;align-items:center;min-height:24px}
 
   </style>
 </head>
@@ -128,9 +130,9 @@
     <div class="container copy-block">
       <div class="status-pill">Terms</div>
       <h1>Terms of <span class="gold">Service</span>.</h1>
-      <p class="lede">A working draft of the terms that would govern use of A-Gent, adapted from the AskArlen terms draft so the umbrella brand stays consistent. These terms are not in effect.</p>
+      <p class="lede">A working draft of the terms that would govern use of A-Gent. These terms are not in effect.</p>
       <div id="draft-banner" role="note">
-        <strong>DRAFT — pending counsel review.</strong> These terms are a working draft for legal review. They are not in effect and are not an offer. Items highlighted as <span class="mark-slot">{{MARK: …}}</span> are open questions for counsel or the owner to confirm or change. Nothing here changes how the <a href="/privacy">privacy</a> notice works today.
+        <strong>DRAFT — pending counsel review.</strong> These terms are a working draft for legal review. They are not in effect and are not an offer. Items highlighted as <span class="mark-slot mark-slot-example">{{MARK: …}}</span> are open questions for counsel or the owner to confirm or change. Nothing here changes how the <a href="/privacy">privacy</a> notice works today.
       </div>
       <nav id="on-this-page" aria-labelledby="on-this-page-title">
         <h2 id="on-this-page-title">On this page</h2>
@@ -142,7 +144,7 @@
           <li><a href="#h-ai-output">AI-generated output</a></li>
           <li><a href="#h-email-on-your-behalf">Email sent on your behalf</a></li>
           <li><a href="#h-customer-data">Your data</a></li>
-          <li><a href="#h-dpa">Data processing addendum</a></li>
+          <li><a href="#h-dpa">Data processing terms (no addendum published)</a></li>
           <li><a href="#h-confidentiality">Confidentiality and security</a></li>
           <li><a href="#h-disclaimers">Disclaimers</a></li>
           <li><a href="#h-liability">Limitation of liability</a></li>
@@ -193,16 +195,16 @@
         <span class="status-chip">PENDING counsel review</span>
       </div>
       <p><strong>Pending review:</strong> this section is proposed contract language only. It is waiting on a legal review of email sending and must not be relied on until that review is complete. <span class="mark-slot">{{MARK: whole email-sending section subject to counsel review; do not treat this as a description of live production behaviour}}</span></p>
-      <p><strong>Approval before send.</strong> Where a feature drafts an email to a prospect or other third party, the proposed rule is that it is approved in the Service before it is sent. Approving a message is your instruction to send it as approved. <span class="mark-slot">{{MARK: whether any feature may ever send without per-message approval, and if so on what written opt-in}}</span></p>
+      <p><strong>Approval before send.</strong> Where a feature drafts an email to a prospect or other third party, the proposed rule is that it is approved by the Customer, or by a user the Customer authorizes on its account, before it is sent. That approval is the Customer’s instruction to send the message as approved. <span class="mark-slot">{{MARK: whether any feature may ever send without per-message approval, and if so on what written opt-in}}</span></p>
       <p><strong>You are the sender.</strong> Emails sent through the Service on your behalf are sent in your name, from a sending address you authorise, through our email delivery provider, and you are the sender of record for them. We act as your service provider in sending them. <span class="mark-slot">{{MARK: sender-of-record and service-provider characterisation}}</span></p>
-      <p><strong>Your compliance and consent.</strong> You are responsible for making sure every email you approve complies with the laws that apply to it, including the U.S. CAN-SPAM Act (accurate headers and subject lines, a valid physical postal address, a working opt-out and honouring opt-outs promptly) and any other anti-spam or privacy laws in the recipient’s location. You are also responsible for having the recipient consent or other lawful basis that those laws require, and for the accuracy of the contact data you provide. <span class="mark-slot">{{MARK: indemnity from Customer for email-content and consent claims}}</span></p>
+      <p><strong>Your compliance and consent.</strong> You are responsible for making sure every email that the Customer, or a user the Customer authorizes on its account, approves complies with the laws that apply to it, including the U.S. CAN-SPAM Act (accurate headers and subject lines, a valid physical postal address, a working opt-out and honouring opt-outs promptly) and any other anti-spam or privacy laws in the recipient’s location. You are also responsible for having the recipient consent or other lawful basis that those laws require, and for the accuracy of the contact data you provide. <span class="mark-slot">{{MARK: indemnity from Customer for email-content and consent claims}}</span></p>
       <p>We may pause sending, or refuse to send a message, if it appears to break these Terms or the law, or if bounce or complaint rates put sending reputation at risk. <span class="mark-slot">{{MARK: our right to pause sending, and any liability carve-out for messages paused or not delivered}}</span></p>
 
       <h2 id="h-customer-data">Your data</h2>
       <p>You keep all rights in the data you and your users put into the Service (“Customer Data”). You give us permission to host, process and transmit Customer Data only as needed to provide, secure and support the Service for you. <span class="mark-slot">{{MARK: use of aggregated or de-identified usage data}}</span></p>
       <p>When your subscription ends you can export your Customer Data for a period after which we will delete it, except where we must keep it by law. <span class="mark-slot">{{MARK: export window and deletion timeline}}</span></p>
 
-      <h2 id="h-dpa">Data processing addendum</h2>
+      <h2 id="h-dpa">Data processing terms (no addendum published)</h2>
       <p>We do not currently publish a data processing addendum, and these draft Terms do not incorporate one. <span class="mark-slot">{{MARK: confirm whether counsel will draft a data processing addendum, when it would be published, and how a customer can request one}}</span></p>
 
       <h2 id="h-confidentiality">Confidentiality and security</h2>
@@ -217,7 +219,7 @@
       <p>These limits do not apply to your payment obligations, to either party’s indemnity obligations, or to liability that cannot be limited by law. <span class="mark-slot">{{MARK: carve-outs from the cap (for example breach of confidentiality, data protection, or the email indemnity)}}</span></p>
 
       <h2 id="h-indemnity">Indemnities</h2>
-      <p>You will defend and indemnify us against third-party claims arising from Customer Data, from emails you approve for sending, or from your breach of the acceptable use rules. We will defend and indemnify you against third-party claims that the Service, as we provide it, infringes their intellectual property rights. <span class="mark-slot">{{MARK: mutual indemnity scope and procedure}}</span></p>
+      <p>You will defend and indemnify us against third-party claims arising from Customer Data, from emails approved by the Customer or a user the Customer authorizes on its account, or from your breach of the acceptable use rules. We will defend and indemnify you against third-party claims that the Service, as we provide it, infringes their intellectual property rights. <span class="mark-slot">{{MARK: mutual indemnity scope and procedure}}</span></p>
 
       <h2 id="h-changes">Changes to these terms</h2>
       <p>We may update these Terms. For material changes we will give you notice before they take effect, and the updated Terms apply from your next renewal unless you agree sooner. <span class="mark-slot">{{MARK: notice period and mechanism for changes}}</span></p>

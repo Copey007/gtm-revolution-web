@@ -70,7 +70,7 @@ for (const page of PAGES) {
     const html = read(page);
     const hits = slotHits(page, html, SLOT);
     assert.deepEqual(hits, [], `unallowlisted ${SLOT} slot on ${page}: ${hits.join(', ')}`);
-    const slots = [...html.matchAll(/<span class="mark-slot">\{\{MARK:[^}]*\}\}<\/span>/g)];
+    const slots = [...html.matchAll(/<span class="mark-slot(?:\s+[^"]*)?">\{\{MARK:[^}]*\}\}<\/span>/g)];
     assert.ok(slots.length >= 1, `expected visible ${SLOT} placeholders on ${page}`);
     // Every raw slot token on the page is wrapped in the highlight span.
     const raw = [...html.matchAll(/\{\{\s*MARK:[^}]*\}\}/g)];
@@ -149,5 +149,59 @@ test('/security points at the draft /terms and /trust pages and does not claim t
   assert.match(html, /Those drafts are not in effect/);
   assert.equal(/returned HTTP 404 on 24 November 2026/.test(html), false);
   assert.equal(/a-gent\.co\/dpa/.test(html), false);
+  assert.match(html, /Last updated: 4 December 2026, America\/New_York/);
+  assert.equal(/Last checked:/.test(html), false);
+  assert.match(html, /24 November 2026/);
 });
 
+const CLAIM_PAGES = ['terms/index.html', 'trust/index.html', 'security/index.html'];
+const ENCRYPT_AT_REST_RE = /encrypt(?:ed|ion)\s+at\s+rest/i;
+const UPTIME_PCT_RE = /\d+(?:\.\d+)?\s*%\s*(?:uptime|availability)|(?:uptime|availability)\s*(?:of\s*)?\d+(?:\.\d+)?\s*%/i;
+const SLA_RE = /\b(?:service[-\s]level\s+agreements?|\bSLAs?\b|service[-\s]level\s+commitments?|uptime\s+commitments?)/i;
+const DENIAL_RE = /\bdo not\b|\bdon't\b|\bdoes not\b|\bwe hold no\b|\bnot claim\b|\bnot publish\b|\bnot offer\b|\bwhether to offer\b|\{\{\s*MARK:/i;
+
+function visibleText(html) {
+  return String(html)
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function sentences(text) {
+  return String(text).split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+}
+
+/** Sentences that make a positive (non-denial) claim matching `re`. */
+function positiveClaims(html, re) {
+  return sentences(visibleText(html)).filter((s) => re.test(s) && !DENIAL_RE.test(s));
+}
+
+test('claim blocker catches positive encryption-at-rest, uptime-percentage, and SLA sentences, and allows denials', () => {
+  assert.ok(positiveClaims('Customer data is encrypted at rest.', ENCRYPT_AT_REST_RE).length);
+  assert.ok(positiveClaims('We offer 99.9% uptime.', UPTIME_PCT_RE).length);
+  assert.ok(positiveClaims('We publish a 99.9% uptime SLA.', SLA_RE).length);
+  assert.deepEqual(positiveClaims('We do not claim encryption at rest or a completed key-management review.', ENCRYPT_AT_REST_RE), []);
+  assert.deepEqual(positiveClaims('We do not publish an uptime service level agreement.', SLA_RE), []);
+  assert.deepEqual(positiveClaims('We do not publish an uptime commitment.', SLA_RE), []);
+  assert.deepEqual(positiveClaims('whether to offer any limited service-level commitment.', SLA_RE), []);
+});
+
+for (const page of CLAIM_PAGES) {
+  test(`${page} does not make a positive encryption-at-rest, uptime-percentage, or SLA claim`, () => {
+    const html = read(page);
+    assert.deepEqual(positiveClaims(html, ENCRYPT_AT_REST_RE), [], page);
+    assert.deepEqual(positiveClaims(html, UPTIME_PCT_RE), [], page);
+    assert.deepEqual(positiveClaims(html, SLA_RE), [], page);
+  });
+}
+
+test('/terms uses neutral A-Gent wording and does not name an unpublished addendum as if it exists', () => {
+  const html = read('terms/index.html');
+  assert.equal(/AskArlen/i.test(html), false);
+  assert.match(html, /Data processing terms \(no addendum published\)/);
+  assert.equal(/approved in the Service/.test(html), false);
+  assert.equal(/every email you approve/.test(html), false);
+  assert.match(html, /approved by the Customer, or by a user the Customer authorizes on its account/);
+});
